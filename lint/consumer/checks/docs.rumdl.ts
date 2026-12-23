@@ -78,15 +78,38 @@ function warningsOf(output: string): null | Warning[] {
     }
 }
 
-// value: MD007, MD013, MD030, MD076 and MD077 judge layout, which the formatter owns; MD033 refuses the inline HTML a README's header is written in; MD045 and MD059 are judged here, where HTML is read too.
-const LEFT_OUT = 'MD007,MD013,MD030,MD033,MD045,MD059,MD076,MD077';
+// invariant: a rule is asked only when a reader sees what it finds, as a link that lands nowhere or a cell that vanished; spaces, blank lines, bare addresses and the choice between two marks look the same once shown, and are the formatter's.
+const seen = (): string =>
+    [
+        ...Object.keys(TAUGHT),
+        'MD011',
+        'MD018',
+        'MD029',
+        'MD037',
+        'MD042',
+        'MD052',
+        'MD056',
+        'MD066',
+        'MD068',
+        'MD069',
+        'MD070',
+        'MD075',
+        'MD083',
+        'MD086',
+        'MD091',
+        'MD092',
+        'MD094',
+    ].join(',');
 
-const SETTINGS = [
+const settings = (): string[] => [
     '--no-cache',
     '--quiet',
     '--no-config',
-    '--disable',
-    LEFT_OUT,
+    '--enable',
+    seen(),
+    '--config',
+    // outside: a line may open on the number of an issue, `#42`, which GitHub shows as a link.
+    'MD018.magiclink = true',
     '--config',
     // outside: an agent or a skill page titles itself with a frontmatter `name:`, as Claude Code reads it.
     String.raw`MD041.front-matter-title-pattern = '^\s*(name|title)\s*[:=]'`,
@@ -98,7 +121,7 @@ const binary = (): string =>
 function run(root: string, args: readonly string[]): { error?: Error; output: string } {
     const { error, stderr, stdout } = spawnSync(
         process.execPath,
-        [binary(), 'check', ...SETTINGS, ...args],
+        [binary(), 'check', ...settings(), ...args],
         { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
     );
 

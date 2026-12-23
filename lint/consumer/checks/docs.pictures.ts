@@ -23,6 +23,10 @@ const spansOf = (text: string, pattern: RegExp): Span[] =>
 // Stryker disable next-line EqualityOperator: a block opens on `#` or `<` and closes on `>` or a line's end, where no picture starts
 const isWithin = (offset: number, { end, start }: Span): boolean => offset > start && offset < end;
 
+// outside: a badge is a picture of a word or two, so its name says all it shows: shields.io draws most, and GitHub serves a workflow's as `badge.svg`.
+const isBadge = (target: string): boolean =>
+    /\/\/(?:img\.)?shields\.io\/|\/badge\.svg(?:\?|$)/u.test(target);
+
 const wordsOf = (text: string): number => text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
 
 export function alternativeTexts(page: Page): Judged[] {
@@ -33,11 +37,15 @@ export function alternativeTexts(page: Page): Judged[] {
 
     return page.links
         .filter(({ image }) => image)
-        .flatMap(({ form, label, offset }) => {
+        .flatMap(({ form, label, offset, target }) => {
             const isSource = form === 'html' && !/^<img\b/iu.test(page.prose.slice(offset));
             // invariant: a logo inside the title repeats the title, and an empty text is how HTML says so.
             const repeatsTitle = label === '' && titles.some((span) => isWithin(offset, span));
-            if (isSource || repeatsTitle || wordsOf(label ?? '') >= LEAST_WORDS) {
+            if (
+                isSource ||
+                repeatsTitle ||
+                wordsOf(label ?? '') >= (isBadge(target) ? 1 : LEAST_WORDS)
+            ) {
                 return [];
             }
 

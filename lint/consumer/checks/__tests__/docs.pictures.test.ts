@@ -97,4 +97,23 @@ describe('docs.pictures', () => {
             'show the two in one `<picture>`: a `<source media="(prefers-color-scheme: dark)">` for the dark one, an `<img>` for the light one',
         ]);
     });
+
+    test('alternativeTexts: asks a badge for its name alone', () => {
+        // Given - the badges of a README, one with no name, and a picture that is none
+        const badge = 'https://github.com/a/b/actions/workflows/check.yaml/badge.svg';
+        const page = [
+            `[![CI](${badge}?branch=main)](x) ![npm](https://img.shields.io/npm/v/a)`,
+            '<img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg">',
+            `![](${badge}) ![CI](docs/_assets/badge.svg.png)`,
+            `![CI](${badge}) ![npm](https://shields.io/npm/a) ![npm](https://notshields.io/a)`,
+        ];
+
+        // Then - a name is enough, an empty one is not
+        const name = 'picture-has-alternative-text';
+        expect(foundBy(alternativeTexts, page, 'README.md')).toStrictEqual([
+            `3 ${name}: a picture has no alternative text`,
+            `3 ${name}: a picture says only \`CI\``,
+            `4 ${name}: a picture says only \`npm\``,
+        ]);
+    });
 });

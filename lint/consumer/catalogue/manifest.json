@@ -206,7 +206,7 @@
     {
         "name": "picture-has-alternative-text",
         "family": "pictures",
-        "sentence": "A picture says in three words or more what it shows.",
+        "sentence": "A picture says in three words or more what it shows. A badge says its name.",
         "why": "it is all that remains when the picture does not load, or for someone who does not see it"
     },
     {
@@ -290,7 +290,7 @@
     {
         "name": "page-is-well-formed",
         "family": "hierarchy",
-        "sentence": "A page reads the same in every Markdown renderer: the rules of rumdl this package leaves on.",
+        "sentence": "A page reads the same in every Markdown renderer: the rules of rumdl whose finding a reader would see.",
         "why": "a list or a table one renderer forgives, another shows as raw text"
     }
 ]

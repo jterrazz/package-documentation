@@ -6,9 +6,13 @@ A finding names its rule as `docs(<rule>)`. An [old repository](../guides/adopt.
 
 Three words decide which pages a rule reads:
 
-- **Every page**: each Markdown file git does not ignore, outside a folder kept word for word. Links, titles and skills are judged there.
+- **Every page**: the Markdown a repository documents itself with. That is each `README.md`, `docs/`, the briefs (`CLAUDE.md`, `AGENTS.md`) and the skills. Links, titles and skills are judged there.
 - **A page for readers**: every `README.md`, and `docs/`, decision records aside. Pictures, schemas and words are judged there.
 - **A page read through**: `docs/start/`, `docs/guides/` and `docs/concepts/`. Only these owe a `## Next` and a length someone can finish.
+
+Other Markdown is not read: an article, a research note or the content of a site is what a repository makes, not how it explains itself. [`docs.pages`](settings.md#settings) adds the pages you want judged too. A folder whose name starts with `_` and `vendor/` are set aside, `docs/_assets/` excepted.
+
+One rule goes further: `own-address-resolves` also reads the code, since a script or a config names pages of the manual too.
 
 <!-- GENERATED:rules -->
 

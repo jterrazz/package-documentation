@@ -6,16 +6,18 @@ Everything you can set, run or import, with its default.
 
 They live under `docs` in `studio.config.ts`. A repository that sets none is judged by every rule but `public-page-is-safe`.
 
-| Setting  | Default                                       | What it does                                                            |
-| -------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `public` | `false`                                       | `true` refuses a private network address and an e-mail address          |
-| `words`  | `{ 'the founder': 'you, or the maintainer' }` | Words you do not write, each with the one you do. Yours are added to it |
+| Setting  | Default                                       | What it does                                                                                 |
+| -------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `pages`  | `[]`                                          | Globs of Markdown to judge too, beside every `README.md`, `docs/`, the briefs and the skills |
+| `public` | `false`                                       | `true` refuses a private network address and an e-mail address                               |
+| `words`  | `{ 'the founder': 'you, or the maintainer' }` | Words you do not write, each with the one you do. Yours are added to it                      |
 
 ```ts
 import { docs } from '@jterrazz/documentation/config';
 
 export default {
     docs: {
+        pages: ['wiki/**'],
         public: true,
         words: { utilise: 'use', whitelist: 'allowlist' },
     },
@@ -23,6 +25,8 @@ export default {
     presets: [docs()],
 };
 ```
+
+`pages` leaves out a folder whose name starts with `_`, and `vendor/`, until a glob names it: `wiki/**` skips `wiki/_drafts/`, and `wiki/_drafts/**` reads it.
 
 `words` reads every `README.md` and the pages of `docs/`, decision records aside. A word in a quote, a code span or a fenced block is left alone.
 

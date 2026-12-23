@@ -1,4 +1,4 @@
-description: reads the words and the public setting of a repository, its own words added to ours
+description: reads the settings of a repository, and no page that is neither documentation nor named there
 fixture: ./__fixtures__/public/
 runs:
     - command: check
@@ -12,9 +12,11 @@ runs:
 
            RUN  Documentation (@jterrazz/documentation)
 
+          wiki/note.md:3:19: error docs(link-resolves): found: Relative link 'gone.md' does not exist · why: a dead link ends the visit · fix: correct the path, or remove the link · read: docs/reference/rules.md#link-resolves
           docs/guides/develop.md:5:27: error docs(word-is-plain): found: the page says `the founder` · why: two names for one thing make the reader look for a difference · fix: write `you, or the maintainer` · read: docs/reference/rules.md#word-is-plain
           docs/guides/develop.md:5:4: error docs(word-is-plain): found: the page says `utilise` · why: two names for one thing make the reader look for a difference · fix: write `use` · read: docs/reference/rules.md#word-is-plain
           docs/guides/develop.md:5:12: error docs(public-page-is-safe): found: the page shows a private address, 10.1.2.3 · why: a public page is copied within minutes, and what it gave away cannot be taken back · fix: name the machine by its role, or write an address kept for examples, such as 192.0.2.10 · read: docs/reference/rules.md#public-page-is-safe
+          wiki/note.md:3:5: error docs(prose-has-no-dash): found: an em dash punctuates the sentence · why: a dash joins two ideas without saying how they relate, which the reader is left to guess · fix: say how the two ideas relate: a comma, a colon, a semicolon, parentheses or a full stop · read: docs/reference/rules.md#prose-has-no-dash
           found: every finding above, and .studio/baseline.json records no `docs/` entry in its `docs` section to hold one · why: a project that recorded no debt is held at zero, so each finding fails the run as new debt · fix: fix them, or run 'typescript baseline' to record where the project stands · read: docs/guides/adopt.md#record-the-debt
           ✗ Failed with exit code 1 ({{duration}})
 
@@ -28,4 +30,4 @@ runs:
 
            END  Finalizing quality checks
 
-          ✗ Some checks failed, first Documentation (@jterrazz/documentation): docs/guides/develop.md:5:27: error docs(word-is-plain): found: the page says `the founder` · why: two names for one thing make the reader look for a difference · fix: write `you, or the maintainer` · read: docs/reference/rules.md#word-is-plain
+          ✗ Some checks failed, first Documentation (@jterrazz/documentation): wiki/note.md:3:19: error docs(link-resolves): found: Relative link 'gone.md' does not exist · why: a dead link ends the visit · fix: correct the path, or remove the link · read: docs/reference/rules.md#link-resolves

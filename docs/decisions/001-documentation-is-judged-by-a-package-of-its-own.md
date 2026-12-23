@@ -23,7 +23,12 @@ its templates and the agent skill.
 - One gate, one name: every rule opens on `docs/`, and its debt sits in the section `docs`
   of the baseline. The earlier prefix `markdown/` is gone.
 - rumdl runs behind our own names, so a reader learns one vocabulary.
-- A repository chooses two settings and no more: whether it is public, and its words.
+- The rules read what a repository documents itself with: every `README.md`, `docs/`, the
+  briefs and the skills. On 32 repositories, reading every Markdown file gave about 3,700
+  findings, most of them in articles and notes that do not explain the repository. This
+  scope left 385, once the findings on spaces no reader sees were gone too.
+- A repository chooses three settings and no more: the pages it adds, whether it is public,
+  and its words.
 
 ## Options
 

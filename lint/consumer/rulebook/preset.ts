@@ -20,6 +20,6 @@ export function docsPreset(): Preset {
         origins: [{ file: 'src/standard/standard.ts', settings: SETTINGS }],
         package: '@jterrazz/documentation',
         settings: SETTINGS,
-        writableSettings: ['public', 'words'],
+        writableSettings: ['pages', 'public', 'words'],
     };
 }

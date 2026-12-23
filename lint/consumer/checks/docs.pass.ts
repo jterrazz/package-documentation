@@ -16,6 +16,7 @@ import { localTarget } from '../../kit/project/links.js';
 import { readPage } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
 import { repositoryName } from '../../kit/project/repository.js';
+import { pagesIn } from '../../kit/project/scope.js';
 import { settingsIn } from '../../kit/project/settings.js';
 import type { ReadSettings } from '../../kit/project/settings.js';
 import { SECTION } from '../catalogue/rows.js';
@@ -133,15 +134,24 @@ function auditAddresses(root: string, texts: readonly Text[], ground: Ground): F
 function auditTexts(
     root: string,
     {
+        scope,
         settings,
         texts,
         warnings,
-    }: { settings: ReadSettings; texts: readonly Text[]; warnings: readonly Warning[] },
+    }: {
+        scope: readonly string[];
+        settings: ReadSettings;
+        texts: readonly Text[];
+        warnings: readonly Warning[];
+    },
 ): Finding[] {
-    const pages = texts
+    // invariant: a page out of scope is never judged, yet a link may name one of its headings.
+    const known = texts
         .filter(([path]) => path.endsWith('.md'))
         .map(([path, text]) => readPage(path, text));
-    const ground = groundOf(root, pages);
+    const inScope = new Set(scope);
+    const pages = known.filter(({ path }) => inScope.has(path));
+    const ground = groundOf(root, known);
     const rules = rulesOf(settings, ground);
     const isForgiven = (target: null | string): boolean =>
         target !== null && ground.isIgnored(target);
@@ -151,7 +161,7 @@ function auditTexts(
             .filter((warning) => !isForgiven(targetOf(warning)))
             .map((warning) => findingOf(warning)),
         ...pages.flatMap((page) =>
-            rules.flatMap((rule) => rule(page)).map((judged) => at(page.path, judged)),
+            rules.flatMap((rule) => rule(page)).map((one) => at(page.path, one)),
         ),
         ...unlinkedReferences(pages).map(({ judged, path }) => at(path, judged)),
         ...auditAddresses(root, texts, ground),
@@ -173,11 +183,10 @@ export const docsPass: Pass = Object.freeze({
         }
         const isKept = await filesKeptByteForByte(context);
         const paths = files().filter((path) => !isKept(path));
-        const { problem, warnings } = rumdl(
-            root,
-            paths.filter((path) => path.endsWith('.md')),
-            fix,
-        );
+        const { resolved } = await context.config();
+        const settings = settingsIn(resolved.sections[SECTION]);
+        const scope = pagesIn(paths, settings.pages);
+        const { problem, warnings } = rumdl(root, scope, fix);
         if (problem !== null) {
             return stopped({
                 fix: 'install the dependencies again, then run again',
@@ -188,14 +197,12 @@ export const docsPass: Pass = Object.freeze({
         }
         // invariant: read once rumdl has written its repairs, so every line named is the line on disk.
         const texts = paths.map((path): Text => [path, readText(root, path) ?? '']);
-        const { resolved } = await context.config();
-        const settings = settingsIn(resolved.sections[SECTION]);
 
         return {
             findings: [
                 ...(await auditTree(context)),
                 ...auditAssets(root, paths, texts),
-                ...auditTexts(root, { settings, texts, warnings }),
+                ...auditTexts(root, { scope, settings, texts, warnings }),
             ],
         };
     },

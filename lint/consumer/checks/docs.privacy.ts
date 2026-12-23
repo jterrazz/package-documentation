@@ -26,14 +26,14 @@ const EMAIL = /(?<![\w.+/:-])[\w.+-]+@(?<host>[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})(?!
 // outside: RFC 2606 and RFC 6761 keep these names for documentation, so no one owns an address there.
 const RESERVED = /(?:^|\.)(?:example\.(?:com|net|org)|example|invalid|localhost|test)$/iu;
 
-// outside: RFC 4251 has a vendor name its own algorithm `name@domain`, so these two hosts end the name of a cipher.
-const ALGORITHMS = /^(?:openssh\.com|libssh\.org)$/iu;
-
-// value: a host that opens on a version, as in `ssh2@1.17.0.patch`, is a file of a package.
-const VERSION = /^\d+\.\d+\./u;
-
 function reachesNobody(host: string): boolean {
-    return [RESERVED, ALGORITHMS, VERSION].some((kept) => kept.test(host));
+    // outside: RFC 4251 has a vendor name its own algorithm `name@domain`, so these two hosts end the name of a cipher.
+    const algorithm = host === 'libssh.org' || host === 'openssh.com';
+
+    // value: a host that opens on a version, as in `ssh2@1.17.0.patch`, is a file of a package.
+    const version = /^\d+\.\d/u.test(host);
+
+    return RESERVED.test(host) || algorithm || version;
 }
 
 /** What a public page gives away: the address of a machine on a private network, the address of a person. */

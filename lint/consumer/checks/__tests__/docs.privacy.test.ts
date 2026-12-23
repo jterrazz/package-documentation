@@ -43,17 +43,20 @@ describe('docs.privacy', () => {
     });
 
     test('secretsOfTheHouse: reads the name of an SSH algorithm or of a patch as no address', () => {
-        // Given - names OpenSSH and libssh write as `algorithm@vendor`, a patched package, and a person
+        // Given - names two vendors write as `algorithm@vendor`, two patched packages, and three people whose hosts come close
         const page = [
             'curve25519-sha256@libssh.org, chacha20-poly1305@openssh.com',
-            'session-bind@openssh.com, kex-strict-c-v00@openssh.com, zlib@openssh.com',
-            'patches/ssh2@1.17.0.patch and ssh2@1.17.0.patch',
-            'Write to jane.doe@openssh.org.',
+            'ssh2@1.17.0.patch and ssh2@10.17.0.patch',
+            'jane.doe@openssh.org',
+            'jane.doe@163.com',
+            'jane.doe@studio1.2b.fr',
         ];
 
-        // Then - the person alone
+        // Then - the people alone
         expect(foundBy(secretsOfTheHouse, page)).toStrictEqual([
+            `3 ${name}: the page shows an e-mail address`,
             `4 ${name}: the page shows an e-mail address`,
+            `5 ${name}: the page shows an e-mail address`,
         ]);
     });
 

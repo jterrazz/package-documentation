@@ -5,6 +5,7 @@ import {
     readManifest,
     readText,
     refusal,
+    workspaceMembers,
 } from '@jterrazz/typescript/rules';
 import type { Context, Finding, Pass, PassResult } from '@jterrazz/typescript/rules';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,6 +14,7 @@ import { join } from 'node:path';
 import type { Judged, PageRule } from '../../kit/checker/judged.js';
 import { readDocsTree } from '../../kit/project/docs-tree.js';
 import { localTarget } from '../../kit/project/links.js';
+import { manualAt } from '../../kit/project/manual.js';
 import { readPage } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
 import { repositoryName } from '../../kit/project/repository.js';
@@ -72,7 +74,13 @@ async function auditTree({ config, root }: Context): Promise<Finding[]> {
     const { resolved } = await config();
     const publishable = publishes(resolved.declaration, readManifest(root) ?? {});
 
-    return auditDocs(readDocsTree(root, { publishable })).map((violation) => ({ ...violation }));
+    return auditDocs(
+        readDocsTree(root, {
+            content: resolved.declaration?.kind === 'content',
+            members: workspaceMembers(root),
+            publishable,
+        }),
+    ).map((violation) => ({ ...violation }));
 }
 
 function auditAssets(root: string, files: readonly string[], texts: readonly Text[]): Finding[] {
@@ -177,7 +185,7 @@ export const docsPass: Pass = Object.freeze({
             return stopped({
                 fix: `list docs() in the studio.config.ts of the root, and take it out of the one of ${member}`,
                 found: `${member} lists docs()`,
-                read: 'docs/guides/adopt.md#in-a-monorepo',
+                read: manualAt('guides/adopt.md#in-a-monorepo'),
                 why: 'a manual answers for a whole repository, and only its root holds one',
             });
         }
@@ -191,7 +199,7 @@ export const docsPass: Pass = Object.freeze({
             return stopped({
                 fix: 'install the dependencies again, then run again',
                 found: `rumdl could not judge the pages: ${problem}`,
-                read: 'docs/reference/rules.md#page-is-well-formed',
+                read: manualAt('reference/rules.md#page-is-well-formed'),
                 why: 'a tool that never ran found nothing, and green would say that the pages hold',
             });
         }

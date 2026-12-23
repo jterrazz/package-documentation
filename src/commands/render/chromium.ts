@@ -1,3 +1,4 @@
+import { manualAt } from '../../../lint/kit/project/manual.js';
 import { refused } from '../refused.js';
 
 // oxlint-disable-next-line jterrazz/no-test-code-in-production -- this command shows pages, and Playwright is the browser it shows them in
@@ -7,7 +8,7 @@ export type Browser = Awaited<ReturnType<Playwright['chromium']['launch']>>;
 
 export type Page = Awaited<ReturnType<Browser['newPage']>>;
 
-const INSTALL = 'docs/guides/render-pages.md#install-the-browser';
+const INSTALL = manualAt('guides/render-pages.md#install-the-browser');
 
 // outside: Playwright is a peer a repository may leave out, so it is loaded when a page is shown and never before.
 async function loaded(): Promise<null | Playwright> {

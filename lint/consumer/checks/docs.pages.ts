@@ -68,8 +68,10 @@ function auditNames(report: Report, pages: readonly SectionEntry[]): void {
     }
 }
 
-function auditRequired(report: Report, { files, ships }: DocsTree): void {
-    for (const path of REQUIRED.filter((page) => !files.includes(page))) {
+function auditRequired(report: Report, { content, files, ships }: DocsTree): void {
+    // invariant: the three pages explain a code base: how it is built, changed and proved.
+    const required = content ? [] : REQUIRED;
+    for (const path of required.filter((page) => !files.includes(page))) {
         report(
             'required-pages-present',
             { path },

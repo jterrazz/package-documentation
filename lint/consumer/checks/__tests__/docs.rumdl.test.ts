@@ -91,7 +91,8 @@ describe('docs.rumdl', () => {
 
         // Then - the command, or the page to read
         const why = 'why: a list or a table one renderer forgives, another shows as raw text';
-        const read = 'read: docs/reference/rules.md#page-is-well-formed';
+        const read =
+            'read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#page-is-well-formed';
         expect(messages).toStrictEqual([
             `found: Spaces inside (MD037) · ${why} · fix: run 'typescript fix', which repairs it · ${read}`,
             `found: Cells (MD056) · ${why} · fix: read https://rumdl.dev/md056/ · ${read}`,

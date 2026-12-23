@@ -2,13 +2,13 @@
     {
         "name": "manual-present",
         "family": "manual",
-        "sentence": "Every repository carries a `docs/` manual.",
+        "sentence": "Every repository that holds code carries a `docs/` manual.",
         "why": "a repository without one is explained only by whoever wrote it"
     },
     {
         "name": "brief-routes-to-the-map",
         "family": "manual",
-        "sentence": "The root `CLAUDE.md` routes to the map, `docs/README.md`.",
+        "sentence": "Once there is a manual, the root `CLAUDE.md` routes to its map, `docs/README.md`.",
         "why": "an agent opens the brief first, and what the brief does not point to it never reads"
     },
     {
@@ -44,7 +44,7 @@
     {
         "name": "required-pages-present",
         "family": "manual",
-        "sentence": "The manual holds `concepts/architecture.md`, `guides/develop.md` and `guides/test.md`.",
+        "sentence": "The manual of a repository that holds code has `concepts/architecture.md`, `guides/develop.md` and `guides/test.md`.",
         "why": "these are the three questions every contributor asks on the first day"
     },
     {
@@ -80,7 +80,7 @@
     {
         "name": "readme-answers-the-newcomer",
         "family": "manual",
-        "sentence": "The root README of a repository with a manual holds `Why it exists`, `How it works`, `Try it` or `Install`, then `Find your way`, in that order, and links the map.",
+        "sentence": "The root README holds `Why it exists`, `How it works`, `Try it` or `Install`, then `Find your way`, in that order, and links the map once there is one.",
         "why": "a visitor asks these four questions in this order, and leaves at the first one with no answer"
     },
     {

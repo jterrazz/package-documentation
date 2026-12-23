@@ -30,6 +30,7 @@ export function manual({
 } = {}): DocsTree {
     return {
         brief: 'Read docs/README.md.',
+        content: false,
         files: [...SECTION_FILES, ...add].filter((path) => !drop.includes(path)),
         pages: { 'README.md': README, 'docs/README.md': MAP, ...pages },
         secondBrief: false,

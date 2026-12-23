@@ -19,7 +19,7 @@ describe('help', () => {
 
               -h, --help  Print this help
 
-            Read: docs/guides/render-pages.md
+            Read: https://github.com/jterrazz/package-documentation/blob/main/docs/guides/render-pages.md#render-everything
         `);
     });
 });

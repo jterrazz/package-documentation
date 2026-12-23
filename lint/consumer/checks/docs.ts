@@ -154,8 +154,14 @@ export function auditDocs(tree: DocsTree): readonly DocsViolation[] {
         violations.push(checkNamed(name).finding(at, teaching));
     };
 
-    // invariant: a repository with no `docs/` gets exactly one violation: every other rule would restate the absence.
     if (!tree.files.includes('docs/')) {
+        // invariant: what holds no code may be explained whole by its README, which then answers alone.
+        if (tree.content) {
+            auditReadme(report, tree);
+
+            return violations;
+        }
+        // invariant: code with no `docs/` gets exactly one violation: every other rule would restate the absence.
         report(
             'manual-present',
             { path: 'docs/' },
@@ -174,7 +180,7 @@ export function auditDocs(tree: DocsTree): readonly DocsViolation[] {
     auditDecisions(report, tree);
     auditBrief(report, tree);
     auditReach(report, tree.pages);
-    auditReadme(report, tree.pages['README.md']);
+    auditReadme(report, tree);
 
     return violations;
 }

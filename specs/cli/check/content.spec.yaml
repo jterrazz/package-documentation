@@ -1,0 +1,28 @@
+description: lets a repository of content live with a good README alone
+fixture: ./__fixtures__/readme-alone/
+runs:
+    - command: check
+      exit: 0
+      stdout: |4
+           START  Running quality checks
+
+           RUN  Config (one file)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Documentation (@jterrazz/documentation)
+
+          .studio/baseline.json › docs: nothing held
+          ✓ Passed ({{duration}})
+
+           RUN  Names (tree)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Secrets (credentials)
+
+          ✓ Passed ({{duration}})
+
+           END  Finalizing quality checks
+
+          ✓ All checks passed

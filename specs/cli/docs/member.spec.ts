@@ -14,7 +14,7 @@ describe('member', () => {
         // Then - it says where docs() goes
         expect([result.exitCode, result.stdout.text]).toStrictEqual([
             1,
-            'found: packages/a lists docs() · why: a manual answers for a whole repository, and only its root holds one · fix: list docs() in the studio.config.ts of the root, and take it out of the one of packages/a · read: docs/guides/adopt.md#in-a-monorepo\n',
+            'found: packages/a lists docs() · why: a manual answers for a whole repository, and only its root holds one · fix: list docs() in the studio.config.ts of the root, and take it out of the one of packages/a · read: https://github.com/jterrazz/package-documentation/blob/main/docs/guides/adopt.md#in-a-monorepo\n',
         ]);
     });
 });

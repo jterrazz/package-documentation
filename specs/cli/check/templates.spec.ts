@@ -7,14 +7,15 @@ import { cli } from '../cli.specification.js';
 
 const TEMPLATES = resolve(import.meta.dirname, '../../../templates');
 
-const COPIED = {
-    'concept.md': 'docs/concepts/architecture.md',
-    'decision.md': 'docs/decisions/_template.md',
-    'guide.md': 'docs/guides/develop.md',
-    'map.md': 'docs/README.md',
-    'readme.md': 'README.md',
-    'reference.md': 'docs/reference/settings.md',
-};
+const COPIED = [
+    ['concept.md', 'docs/concepts/architecture.md'],
+    ['decision.md', 'docs/decisions/_template.md'],
+    ['guide.md', 'docs/guides/develop.md'],
+    ['guide.md', 'docs/guides/release.md'],
+    ['map.md', 'docs/README.md'],
+    ['readme.md', 'README.md'],
+    ['reference.md', 'docs/reference/settings.md'],
+] as const;
 
 describe('templates', () => {
     test('a repository made of the templates passes the gate', async () => {
@@ -23,7 +24,7 @@ describe('templates', () => {
         const result = await cli
             .fixture(directory('./__fixtures__/empty/'))
             .prepare((root: string) => {
-                for (const [template, page] of Object.entries(COPIED)) {
+                for (const [template, page] of COPIED) {
                     cpSync(join(TEMPLATES, template), join(root, page));
                 }
             })

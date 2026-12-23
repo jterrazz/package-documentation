@@ -1,5 +1,7 @@
+import type { DocsTree } from '../../kit/project/docs-tree.js';
 import { localTarget } from '../../kit/project/links.js';
 import { readPage } from '../../kit/project/page.js';
+import type { Page } from '../../kit/project/page.js';
 import { plainText } from '../../kit/project/slug.js';
 import type { Report } from './docs.report.js';
 
@@ -17,9 +19,15 @@ const named = (titles: readonly string[]): string =>
 
 const NAME = 'readme-answers-the-newcomer';
 
-/** Holds the root README to the four questions a visitor asks, in their order. */
-export function auditReadme(report: Report, text: string | undefined): void {
+const leadsToTheMap = ({ links }: Page): boolean =>
+    links
+        .map(({ target }) => localTarget(target)?.path.replace(/^\.\//u, ''))
+        .some((target) => target === 'docs/README.md' || target === 'docs/' || target === 'docs');
+
+/** Holds the root README to the four questions a visitor asks, in their order, and to the way to the manual when there is one. */
+export function auditReadme(report: Report, { files, pages }: DocsTree): void {
     const path = 'README.md';
+    const text = pages[path];
     if (text === undefined) {
         report(
             NAME,
@@ -60,12 +68,7 @@ export function auditReadme(report: Report, text: string | undefined): void {
         }
     }
 
-    const targets = page.links.map(({ target }) => localTarget(target)?.path.replace(/^\.\//u, ''));
-    if (
-        !targets.some(
-            (target) => target === 'docs/README.md' || target === 'docs/' || target === 'docs',
-        )
-    ) {
+    if (files.includes('docs/') && !leadsToTheMap(page)) {
         report(
             NAME,
             { path },

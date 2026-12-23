@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
+import { auditDocs } from '../docs.js';
 import { brokenIn, foundIn, manual } from './docs.manual.fixtures.js';
 
 const rows = (...paths: string[]): string =>
@@ -15,9 +16,14 @@ describe('docs.pages', () => {
             pages: { 'docs/README.md': '[b](guides/develop.md) [c](guides/test.md)' },
         });
 
-        // Then - it is named
-        expect(brokenIn(tree)).toStrictEqual([
-            'docs/required-pages-present docs/concepts/architecture.md',
+        // Then - it is named, with what to do about it
+        expect(auditDocs(tree)).toStrictEqual([
+            {
+                message:
+                    'found: docs/concepts/architecture.md is missing · why: these are the three questions every contributor asks on the first day · fix: write it, and link it from the map · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#required-pages-present',
+                path: 'docs/concepts/architecture.md',
+                rule: 'docs/required-pages-present',
+            },
         ]);
     });
 

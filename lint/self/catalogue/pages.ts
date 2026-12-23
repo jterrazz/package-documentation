@@ -2,7 +2,7 @@ import { anchor, cell, markdownTable } from '@jterrazz/typescript/rules';
 import type { Projection } from '@jterrazz/typescript/rules';
 import { join } from 'node:path';
 
-import { FAMILIES, ROWS, RULES_PAGE } from '../../consumer/catalogue/rows.js';
+import { FAMILIES, ROWS } from '../../consumer/catalogue/rows.js';
 
 const MARKERS = {
     end: '<!-- /GENERATED:rules -->',
@@ -27,5 +27,5 @@ export function rulesTable(): string {
 }
 
 export const cataloguePages = (root: string): Projection[] => [
-    { markers: MARKERS, page: join(root, RULES_PAGE), render: rulesTable },
+    { markers: MARKERS, page: join(root, 'docs/reference/rules.md'), render: rulesTable },
 ];

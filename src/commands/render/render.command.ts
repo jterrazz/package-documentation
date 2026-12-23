@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
 
+import { manualAt } from '../../../lint/kit/project/manual.js';
 import { isReaderPage } from '../../../lint/kit/project/page.js';
 import { refused } from '../refused.js';
 import { SCREENS, seenOn } from './browser.js';
@@ -82,7 +83,7 @@ export async function render(root: string, named: readonly string[]): Promise<nu
                 unreadable === undefined
                     ? 'this folder holds no README.md and no docs/ page that git knows'
                     : `${unreadable} is not a Markdown page of this folder`,
-            read: 'docs/guides/render-pages.md#render-everything',
+            read: manualAt('guides/render-pages.md#render-everything'),
             why: 'a run that shows nothing would look like one where everything is fine',
         });
     }

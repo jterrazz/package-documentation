@@ -18,7 +18,7 @@ describe('docs', () => {
         expect(violations).toStrictEqual([
             {
                 message:
-                    'found: docs/ is missing · why: a repository without one is explained only by whoever wrote it · fix: copy the page templates of @jterrazz/documentation into docs/, starting with the map · read: docs/reference/rules.md#manual-present',
+                    'found: docs/ is missing · why: a repository without one is explained only by whoever wrote it · fix: copy the page templates of @jterrazz/documentation into docs/, starting with the map · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#manual-present',
                 path: 'docs/',
                 rule: 'docs/manual-present',
             },
@@ -52,7 +52,7 @@ describe('docs', () => {
         expect(auditDocs({ ...tree, pages })).toStrictEqual([
             {
                 message:
-                    'found: docs/README.md is missing · why: it is the one page a visitor can guess the address of · fix: write docs/README.md: one line per page, under a heading per kind of reader · read: docs/reference/rules.md#map-present',
+                    'found: docs/README.md is missing · why: it is the one page a visitor can guess the address of · fix: write docs/README.md: one line per page, under a heading per kind of reader · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#map-present',
                 path: 'docs/README.md',
                 rule: 'docs/map-present',
             },
@@ -137,6 +137,46 @@ describe('docs', () => {
         // Then - the one that leaves
         expect(foundIn(tree)).toStrictEqual([
             'no-cross-repository-link: docs/guides/test.md links a/.//../../../../out.md, outside this repository',
+        ]);
+    });
+
+    test('auditDocs: lets a repository of content live with its README alone', () => {
+        // Given - a repository with no code, no `docs/` and no brief, its README answering the newcomer or not
+        const readmes = [
+            '## Why it exists\n\n## How it works\n\n## Try it\n\n## Find your way\n',
+            '## Why it exists\n\n## How it works\n\n## Find your way\n',
+        ];
+        const trees = readmes.map((text) => ({
+            ...manual({ brief: null, content: true }),
+            files: [],
+            pages: { 'README.md': text },
+        }));
+
+        // Then - the four questions, and neither a manual, a brief nor a link to a map
+        expect(trees.map((tree) => foundIn(tree))).toStrictEqual([
+            [],
+            ['readme-answers-the-newcomer: no section says how to try it'],
+        ]);
+    });
+
+    test('auditDocs: asks a repository of content that has a manual for its map, not for the pages of a code base', () => {
+        // Given - `docs/` holding one guide, then holding it with a map, a brief and a README that lead there
+        const drop = ['docs/concepts/architecture.md', 'docs/guides/develop.md'];
+        const bare = { ...manual({ content: true, drop }), brief: null, pages: {} };
+        const led = manual({
+            content: true,
+            drop,
+            pages: { 'docs/README.md': '[c](guides/test.md)' },
+        });
+
+        // Then - the way to the pages is asked for, and nothing about code
+        expect([brokenIn(bare), brokenIn(led)]).toStrictEqual([
+            [
+                'docs/map-present docs/README.md',
+                'docs/brief-routes-to-the-map CLAUDE.md',
+                'docs/readme-answers-the-newcomer README.md',
+            ],
+            [],
         ]);
     });
 });

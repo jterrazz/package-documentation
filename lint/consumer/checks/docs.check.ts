@@ -1,13 +1,24 @@
-import { defineCheck, rowNamed } from '@jterrazz/typescript/rules';
-import type { DefinedCheck } from '@jterrazz/typescript/rules';
+import type { Finding, Located, Teaching } from '@jterrazz/typescript/rules';
 
-import { ROWS, RULES_PAGE, SECTION } from '../catalogue/rows.js';
-import type { Row } from '../catalogue/rows.js';
+import { manualAt } from '../../kit/project/manual.js';
+import { ROWS, SECTION } from '../catalogue/rows.js';
+
+type NamedCheck = { finding: (at: Located, teaching: Teaching) => Finding };
 
 /** The check of one rule, which writes its four-part message. */
-export const checkNamed = (name: string): DefinedCheck<Row> =>
-    defineCheck({
-        docs: rowNamed(ROWS, name),
-        namespace: SECTION,
-        read: `${RULES_PAGE}#${name}`,
-    });
+// invariant: the kit lends its types alone: the package's main entry reaches this module, and a program that audits a manual should not carry a toolchain for it.
+export function checkNamed(name: string): NamedCheck {
+    const row = ROWS.find((entry) => entry.name === name);
+    if (row === undefined) {
+        throw new Error(`lint/consumer/catalogue/manifest.json holds no rule named ${name}`);
+    }
+    const read = manualAt(`reference/rules.md#${name}`);
+
+    return {
+        finding: (at, { fix, found }) => ({
+            ...at,
+            message: `found: ${found} · why: ${row.why} · fix: ${fix} · read: ${read}`,
+            rule: `${SECTION}/${name}`,
+        }),
+    };
+}

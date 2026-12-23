@@ -35,7 +35,7 @@ describe('main', () => {
         expect(answer).toStrictEqual([
             1,
             '',
-            'found: `documentation` has no command named check · why: it shows pages and nothing else: `typescript check` is what judges them · fix: run `documentation render` · read: docs/guides/render-pages.md#render-everything\n',
+            'found: `documentation` has no command named check · why: it shows pages and nothing else: `typescript check` is what judges them · fix: run `documentation render` · read: https://github.com/jterrazz/package-documentation/blob/main/docs/guides/render-pages.md#render-everything\n',
         ]);
     });
 
@@ -45,7 +45,7 @@ describe('main', () => {
         await expect(printedBy('render', '--watch')).resolves.toStrictEqual([
             1,
             '',
-            'found: `documentation render` has no flag --watch · why: a flag it does not read would be ignored, and the run would not be the one you asked for · fix: drop --watch, and name the pages to show, or none for all of them · read: docs/guides/render-pages.md#render-everything\n',
+            'found: `documentation render` has no flag --watch · why: a flag it does not read would be ignored, and the run would not be the one you asked for · fix: drop --watch, and name the pages to show, or none for all of them · read: https://github.com/jterrazz/package-documentation/blob/main/docs/guides/render-pages.md#render-everything\n',
         ]);
     });
 

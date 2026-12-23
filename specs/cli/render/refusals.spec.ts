@@ -9,7 +9,8 @@ describe('refusals', () => {
         const runs = [await cli.exec('render --watch'), await cli.exec('render gone.md')];
 
         // Then - each says why in four parts
-        const read = 'read: docs/guides/render-pages.md#render-everything\n';
+        const read =
+            'read: https://github.com/jterrazz/package-documentation/blob/main/docs/guides/render-pages.md#render-everything\n';
         expect(runs.map(({ exitCode, stderr }) => [exitCode, stderr.text])).toStrictEqual([
             [
                 1,

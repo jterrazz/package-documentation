@@ -1,5 +1,6 @@
 import process from 'node:process';
 
+import { manualAt } from '../../lint/kit/project/manual.js';
 import { refused } from './refused.js';
 
 const HELP = `Usage: documentation render [<page>...]
@@ -10,7 +11,7 @@ and which pictures are broken. With no page, it takes README.md and docs/.
 
   -h, --help  Print this help
 
-Read: docs/guides/render-pages.md
+Read: ${manualAt('guides/render-pages.md#render-everything')}
 `;
 
 const ASKS_FOR_HELP: ReadonlySet<string | undefined> = new Set([undefined, '--help', '-h', 'help']);
@@ -27,7 +28,7 @@ export async function main(args: readonly string[]): Promise<number> {
         return refused({
             fix: 'run `documentation render`',
             found: `\`documentation\` has no command named ${String(command)}`,
-            read: 'docs/guides/render-pages.md#render-everything',
+            read: manualAt('guides/render-pages.md#render-everything'),
             why: 'it shows pages and nothing else: `typescript check` is what judges them',
         });
     }
@@ -36,7 +37,7 @@ export async function main(args: readonly string[]): Promise<number> {
         return refused({
             fix: `drop ${flag}, and name the pages to show, or none for all of them`,
             found: `\`documentation render\` has no flag ${flag}`,
-            read: 'docs/guides/render-pages.md#render-everything',
+            read: manualAt('guides/render-pages.md#render-everything'),
             why: 'a flag it does not read would be ignored, and the run would not be the one you asked for',
         });
     }

@@ -1,4 +1,3 @@
-import { byName } from '@jterrazz/typescript/rules';
 import type { RuleDocs } from '@jterrazz/typescript/rules';
 
 import MANIFEST from './manifest.json' with { type: 'json' };
@@ -34,10 +33,9 @@ function rowOf(entry: (typeof MANIFEST)[number]): Row {
     return { ...entry, audience: 'consumer', family, fix: '' };
 }
 
-export const ROWS: readonly Row[] = byName(MANIFEST.map((entry) => rowOf(entry)));
+export const ROWS: readonly Row[] = MANIFEST.map((entry) => rowOf(entry)).toSorted((left, right) =>
+    left.name.localeCompare(right.name),
+);
 
 /** The name every rule's id opens on, and the section of `.studio/baseline.json` its debt is held in. */
 export const SECTION = 'docs';
-
-/** The page a finding sends its reader to. */
-export const RULES_PAGE = 'docs/reference/rules.md';

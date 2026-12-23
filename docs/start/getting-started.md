@@ -3,11 +3,34 @@
 In five minutes your repository tells you which of its pages lose a reader, and
 how to repair each one.
 
+## What the check expects
+
+It looks at the shape of your documentation, not only at the words. Without that shape,
+the first run is mostly red.
+
+| It looks for              | What it holds                                                             |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `README.md`               | Four sections: `Why it exists`, `How it works`, `Try it`, `Find your way` |
+| `CLAUDE.md`, the brief    | What a coding agent reads first. It names `docs/README.md`                |
+| `docs/README.md`, the map | One line per page of `docs/`                                              |
+| Three pages in `docs/`    | `concepts/architecture.md`, `guides/develop.md` and `guides/test.md`      |
+
+A repository with no code may live with a good README alone. If it has a `docs/`, it
+owes the brief and the map, and not the three pages.
+
+There are two ways in:
+
+- **Little is written yet.** Copy the
+  [templates](https://github.com/jterrazz/package-documentation/tree/main/templates),
+  fill them in, and remove from the map the pages you do not have.
+- **Many pages exist.** [Record today's state first](../guides/adopt.md). The check then
+  refuses new mistakes only, and you repair the old ones at your own pace.
+
 ## A repository with code
 
 You need Node 24 and
-[`@jterrazz/typescript`](https://github.com/jterrazz/package-typescript) 13, which
-runs the check.
+[`@jterrazz/typescript`](https://github.com/jterrazz/package-typescript) 13, the tool
+that builds and checks a TypeScript project. It runs this check with its own.
 
 1. Install the package.
 
@@ -15,7 +38,8 @@ runs the check.
     npm install --save-dev @jterrazz/documentation
     ```
 
-2. List `docs()` in your settings.
+2. List `docs()` in your settings. It is a preset: the checks a package brings, turned
+   on by one word. `kind` says what the repository is, here a library.
 
     ```ts
     // studio.config.ts
@@ -51,7 +75,8 @@ and you do not need to add one. Two steps.
     export default { kind: 'content', presets: [docs()] };
     ```
 
-2. Run one command. `npx` fetches the two packages, and leaves nothing behind.
+2. Run one command. `npx` fetches the two packages and installs nothing in your
+   repository. Add `.artifacts/` to your `.gitignore`: the check keeps its last verdict there.
 
     ```sh
     npx --yes --package=@jterrazz/typescript@13 \
@@ -59,13 +84,28 @@ and you do not need to add one. Two steps.
       -- typescript check
     ```
 
-`content` says that the repository holds no code to build, so only the checks that
+`content` is the kind of a repository that holds no code to build. Only the checks that
 mean something there run: these pages, names, comments and leaked secrets.
+
+Keep the long form for the two other commands. A bare `npx typescript` fetches
+Microsoft's compiler, a different tool, and fails on `error TS6231`.
+
+```sh
+# repair what a machine can
+npx --yes --package=@jterrazz/typescript@13 \
+  --package=@jterrazz/documentation@1 \
+  -- typescript fix
+
+# record what is wrong today
+npx --yes --package=@jterrazz/typescript@13 \
+  --package=@jterrazz/documentation@1 \
+  -- typescript baseline
+```
 
 ## Repair the first finding
 
-Read a finding from left to right. This one comes from a page that links a file
-somebody moved:
+Your terminal prints each finding on one line. Here is one, folded to fit a phone, from
+a page that links a file somebody moved:
 
 ```text
 docs/README.md:7:3:
@@ -75,10 +115,12 @@ docs/README.md:7:3:
   why: a dead link ends the visit
   fix: correct the path,
        or remove the link
+  read: https://github.com/jterrazz/…
+        /rules.md#link-resolves
 ```
 
-`npx typescript fix` repairs what a machine can: blank lines, a fence with no
-language. The sentences are yours.
+`read` opens the rule and its reason. `typescript fix` repairs what a machine can, such
+as a fence with no language. The sentences are yours.
 
 ## Next
 

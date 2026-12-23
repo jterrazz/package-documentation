@@ -41,21 +41,21 @@ The check itself has no command here: `typescript check`, `fix` and `baseline` r
 
 ## Functions
 
-The shape of a manual is a pure function, for a program that watches several repositories. It reads no file itself.
+The shape of a manual is a pure function, for a program that watches several repositories. It reads no file itself, and importing it does not load the toolchain.
 
 ```ts
 import { auditDocs, readDocsTree } from '@jterrazz/documentation';
 
-const tree = readDocsTree('/path/to/a/clone', { publishable: true });
+const tree = readDocsTree('/path/to/a/clone', { content: false, publishable: true });
 
 for (const { message, path, rule } of auditDocs(tree)) {
     process.stdout.write(`${rule} ${path} ${message}\n`);
 }
 ```
 
-| Export          | What it is                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `auditDocs`     | What breaks the shape of a manual: the families Manual and Decisions of the [rules](rules.md) |
-| `readDocsTree`  | Reads the manual of a clone. `publishable` says whether npm receives the repository           |
-| `DocsTree`      | What `auditDocs` takes. Build it yourself when the pages do not come from a disk              |
-| `DocsViolation` | One finding: its `rule`, its `path` and its four-part `message`                               |
+| Export          | What it is                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auditDocs`     | What breaks the shape of a manual: the families Manual and Decisions of the [rules](rules.md)                                                                            |
+| `readDocsTree`  | Reads the manual of a clone. `content` says whether it holds no code, `publishable` whether npm receives it, and `members`, if you give it, the folders of its workspace |
+| `DocsTree`      | What `auditDocs` takes. Build it yourself when the pages do not come from a disk                                                                                         |
+| `DocsViolation` | One finding: its `rule`, its `path` and its four-part `message`                                                                                                          |

@@ -9,10 +9,21 @@ the old pages as they are, and still refuse every new mistake.
 npx typescript baseline
 ```
 
+With no `package.json`, a bare `npx typescript` fetches Microsoft's compiler instead. Use
+the long form, for `baseline` here and for `fix` and `check` below:
+
+```sh
+npx --yes --package=@jterrazz/typescript@13 \
+  --package=@jterrazz/documentation@1 \
+  -- typescript baseline
+```
+
 It counts what is wrong now, rule by rule, in `.studio/baseline.json`, under `docs`.
 Commit the file. From then on, `npx typescript check` passes while the counts hold.
 
-- **One more finding of a rule fails the run.** A new page starts clean.
+- **One more finding of a rule fails the run.** The run then lists every finding of that
+  rule, the old ones too, because it holds a count and cannot tell which one is new. Look
+  at the pages you just changed.
 - **One fewer asks you to lower the count.** `npx typescript fix` does it, so what
   you repaired stays repaired.
 
@@ -22,6 +33,12 @@ Commit the file. From then on, `npx typescript check` passes while the counts ho
 2. `readme-answers-the-newcomer`: it is the page everyone opens first.
 3. `page-opens-with-a-sentence` and `page-ends-with-next`: minutes of work per page.
 4. `page-is-finishable` and `schema-fits-a-phone`: these ask you to think again, so take them one page at a time.
+
+## Read what the check cannot
+
+A page copied from a [template](https://github.com/jterrazz/package-documentation/tree/main/templates)
+passes with its placeholders still in it: "one sentence" is a sentence. Read each copied
+page once before you commit it.
 
 ## Leave a folder out
 

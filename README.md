@@ -16,8 +16,9 @@ do I go next?
 
 ## How it works
 
-You write pages. One word in your settings turns the check on, and it runs with
-the rest of your quality checks.
+You write pages. One word in your settings turns the check on. It runs inside
+[`@jterrazz/typescript`](https://github.com/jterrazz/package-typescript), the tool that
+builds and checks a TypeScript project, and that also runs where there is no code.
 
 ```text
 your README and docs/
@@ -40,8 +41,7 @@ documentation render ─▶ each page, on a
 
 ## Try it
 
-In a TypeScript project that already uses
-[`@jterrazz/typescript`](https://github.com/jterrazz/package-typescript):
+In a TypeScript project that already uses `@jterrazz/typescript` 13:
 
 ```sh
 npm install --save-dev @jterrazz/documentation
@@ -63,7 +63,8 @@ export default defineConfig({
 npx typescript check
 ```
 
-A dead anchor then reads like this:
+`docs()` is a preset: the checks a package brings, turned on together. A dead anchor
+then reads like this, on one line in your terminal and folded here to fit a phone:
 
 ```text
 README.md:12:5:
@@ -75,7 +76,13 @@ README.md:12:5:
        hunts for the passage
   fix: copy the anchor from the heading
        it names, or link the page alone
+  read: https://github.com/jterrazz/…
+        /rules.md#link-anchor-resolves
 ```
+
+The first run expects a certain shape: a README with four sections, a short brief for
+coding agents and a small `docs/`.
+[See it, and the two ways in](docs/start/getting-started.md#what-the-check-expects).
 
 No code in your repository, and no `package.json`? It works there too, with
 [one command and nothing to install](docs/start/getting-started.md#a-repository-with-no-code).

@@ -27,6 +27,10 @@ its templates and the agent skill.
   briefs and the skills. On 32 repositories, reading every Markdown file gave about 3,700
   findings, most of them in articles and notes that do not explain the repository. This
   scope left 385, once the findings on spaces no reader sees were gone too.
+- A repository of content may live with a good README alone. A manual with an architecture
+  and a test page explains a code base; asked of a set of notes, it gets filled with nothing.
+  Once a `docs/` exists there, its map and the brief that leads to it are owed.
+- A message names its page by a full address, since the reader's repository does not hold it.
 - A repository chooses three settings and no more: the pages it adds, whether it is public,
   and its words.
 

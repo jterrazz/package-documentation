@@ -6,6 +6,7 @@ Every page of the manual, by what you came to do.
 
 - [Develop](guides/develop.md): set the project up, and see your first change.
 - [Test](guides/test.md): what each suite proves, and how to run one.
+- [Release](guides/release.md): if you publish, how a version goes out and how to know it arrived.
 
 ## Understand
 

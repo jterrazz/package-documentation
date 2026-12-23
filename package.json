@@ -60,7 +60,7 @@
     },
     "devDependencies": {
         "@jterrazz/test": "^19.2.0",
-        "@jterrazz/typescript": "file:.artifacts/packages/jterrazz-typescript-13.0.0.tgz",
+        "@jterrazz/typescript": "^13.0.0",
         "@types/node": "^26.6.2",
         "oxlint": "1.98.0",
         "playwright": "1.63.0",

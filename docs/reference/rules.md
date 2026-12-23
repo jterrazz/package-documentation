@@ -112,8 +112,8 @@ A repository whose `kind` is `content`, so with no code to build, may live with 
 
 ## Privacy
 
-| Rule                                                  | What it asks                                                                                | Why                                                                                 |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| <a id="public-page-is-safe"></a>`public-page-is-safe` | Where `docs.public` is true, no page holds a private network address nor an e-mail address. | A public page is copied within minutes, and what it gave away cannot be taken back. |
+| Rule                                                  | What it asks                                                                                                                                                                                        | Why                                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| <a id="public-page-is-safe"></a>`public-page-is-safe` | Where `docs.public` is true, no page holds a private network address nor an e-mail address. An address kept for examples and the name of an SSH algorithm (`session-bind@openssh.com`) are neither. | A public page is copied within minutes, and what it gave away cannot be taken back. |
 
 <!-- /GENERATED:rules -->

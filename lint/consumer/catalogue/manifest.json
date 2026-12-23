@@ -1,0 +1,296 @@
+[
+    {
+        "name": "manual-present",
+        "family": "manual",
+        "sentence": "Every repository carries a `docs/` manual.",
+        "why": "a repository without one is explained only by whoever wrote it"
+    },
+    {
+        "name": "brief-routes-to-the-map",
+        "family": "manual",
+        "sentence": "The root `CLAUDE.md` routes to the map, `docs/README.md`.",
+        "why": "an agent opens the brief first, and what the brief does not point to it never reads"
+    },
+    {
+        "name": "no-agents-brief",
+        "family": "manual",
+        "sentence": "An `AGENTS.md` beside `CLAUDE.md` is the same file, through a symlink.",
+        "why": "two briefs drift apart, and two agents then follow two sets of instructions"
+    },
+    {
+        "name": "map-present",
+        "family": "manual",
+        "sentence": "The manual opens on its map, `docs/README.md`.",
+        "why": "it is the one page a visitor can guess the address of"
+    },
+    {
+        "name": "map-matches-pages",
+        "family": "manual",
+        "sentence": "The map links every page of the four sections, and only pages that exist.",
+        "why": "a page the map leaves out is a page no reader finds"
+    },
+    {
+        "name": "page-named-in-kebab-case",
+        "family": "manual",
+        "sentence": "A page is named `kebab-case.md`, with no number.",
+        "why": "the map gives the order, and a number in a name moves every link when a page is added"
+    },
+    {
+        "name": "section-is-flat",
+        "family": "manual",
+        "sentence": "A section holds pages and no folder.",
+        "why": "a folder inside a section is a section the map cannot show"
+    },
+    {
+        "name": "required-pages-present",
+        "family": "manual",
+        "sentence": "The manual holds `concepts/architecture.md`, `guides/develop.md` and `guides/test.md`.",
+        "why": "these are the three questions every contributor asks on the first day"
+    },
+    {
+        "name": "release-guide-present-when-shipping",
+        "family": "manual",
+        "sentence": "A repository that ships an image or a package carries `guides/release.md`.",
+        "why": "a release nobody wrote down is one only its author can repeat"
+    },
+    {
+        "name": "page-names-a-subject",
+        "family": "manual",
+        "sentence": "A page is named for a subject, never for the state of a piece of work.",
+        "why": "a draft or a review is out of date the day the work moves, and git already keeps the history"
+    },
+    {
+        "name": "no-loose-file",
+        "family": "manual",
+        "sentence": "The only file directly under `docs/` is the map.",
+        "why": "a file outside the sections has no kind of reader, so nobody knows when to open it"
+    },
+    {
+        "name": "no-unknown-subfolder",
+        "family": "manual",
+        "sentence": "The manual holds no folder but `start/`, `guides/`, `concepts/`, `reference/`, `decisions/` and `_assets/`.",
+        "why": "a reader who knows one repository of the family then knows where to look in every other"
+    },
+    {
+        "name": "no-cross-repository-link",
+        "family": "manual",
+        "sentence": "No link of the manual reaches into another repository by a path.",
+        "why": "the path works only on the machine where the two clones sit side by side"
+    },
+    {
+        "name": "readme-answers-the-newcomer",
+        "family": "manual",
+        "sentence": "The root README of a repository with a manual holds `Why it exists`, `How it works`, `Try it` or `Install`, then `Find your way`, in that order, and links the map.",
+        "why": "a visitor asks these four questions in this order, and leaves at the first one with no answer"
+    },
+    {
+        "name": "decision-named-by-number-and-subject",
+        "family": "decisions",
+        "sentence": "A decision record is named `NNN-kebab-case.md`.",
+        "why": "the number is how people cite it and the subject is how they recognise it"
+    },
+    {
+        "name": "decision-heading-carries-its-number",
+        "family": "decisions",
+        "sentence": "A decision record opens on `# ADR-NNN: Title`, with its own number.",
+        "why": "a record cited by its number is checked against its title"
+    },
+    {
+        "name": "decision-number-unique",
+        "family": "decisions",
+        "sentence": "One number belongs to one record.",
+        "why": "a number two records share cites neither"
+    },
+    {
+        "name": "decisions-numbered-contiguously",
+        "family": "decisions",
+        "sentence": "Decision records are numbered from 001 without a gap.",
+        "why": "a gap reads as a record somebody removed"
+    },
+    {
+        "name": "decision-status-known",
+        "family": "decisions",
+        "sentence": "A decision record states `Proposed`, `Accepted`, `Deprecated` or `Superseded by [ADR-NNN](file.md)`.",
+        "why": "a reader must know whether the decision still holds before reading it"
+    },
+    {
+        "name": "decision-listed-in-the-map",
+        "family": "decisions",
+        "sentence": "The decisions folder keeps no `README.md`: the map links the folder.",
+        "why": "a hand-written index is a copy, and it is wrong as soon as a record is added"
+    },
+    {
+        "name": "decision-template-present",
+        "family": "decisions",
+        "sentence": "A manual that keeps decisions carries `decisions/_template.md`.",
+        "why": "whoever writes the next record starts from the shape of the others"
+    },
+    {
+        "name": "decision-replacement-is-mutual",
+        "family": "decisions",
+        "sentence": "A replaced record and the one that replaces it name each other.",
+        "why": "a reader who lands on either must learn which one holds"
+    },
+    {
+        "name": "picture-is-used",
+        "family": "pictures",
+        "sentence": "Every file of `docs/_assets/` is shown or linked by a tracked file.",
+        "why": "an unused picture is downloaded by every clone and updated by nobody"
+    },
+    {
+        "name": "picture-is-light",
+        "family": "pictures",
+        "sentence": "A picture of the manual weighs 500 KB at most, an animated one 1.5 MB.",
+        "why": "on a phone a heavy picture is a blank box for as long as the reader is willing to wait"
+    },
+    {
+        "name": "path-resolves",
+        "family": "links",
+        "sentence": "A repository path written in backticks names something on disk, or in a tree git ignores.",
+        "why": "a reader copies the path, and a wrong one costs them the search the page was meant to save"
+    },
+    {
+        "name": "link-resolves",
+        "family": "links",
+        "sentence": "A relative link reaches a file on disk, or a tree git ignores.",
+        "why": "a dead link ends the visit"
+    },
+    {
+        "name": "link-anchor-resolves",
+        "family": "links",
+        "sentence": "A link to `page.md#title` names a heading or an HTML id of that page.",
+        "why": "GitHub opens the page at its top without a word, and the reader hunts for the passage"
+    },
+    {
+        "name": "own-address-resolves",
+        "family": "links",
+        "sentence": "An absolute GitHub address of this repository, on its `main` branch, names a file and a heading that exist.",
+        "why": "it is still an internal link, and no other check looks at it when a page is renamed"
+    },
+    {
+        "name": "html-link-resolves",
+        "family": "links",
+        "sentence": "The `href`, `src` and `srcset` of an HTML tag reach a file on disk.",
+        "why": "a README lays its header out in HTML, where Markdown linters do not look"
+    },
+    {
+        "name": "page-has-one-title",
+        "family": "hierarchy",
+        "sentence": "A page has one title, on its first line of content, and its headings never skip a level.",
+        "why": "GitHub builds the outline of the page from them"
+    },
+    {
+        "name": "page-opens-with-a-sentence",
+        "family": "hierarchy",
+        "sentence": "After its title, a page says in a sentence what the reader gets.",
+        "why": "the first two lines decide whether the rest is read"
+    },
+    {
+        "name": "page-ends-with-next",
+        "family": "hierarchy",
+        "sentence": "A page of `start/`, `guides/` or `concepts/` ends on `## Next`: one to three links, each followed by what the reader finds there.",
+        "why": "a page that just stops sends its reader back to the map"
+    },
+    {
+        "name": "no-mermaid",
+        "family": "schemas",
+        "sentence": "No page holds a Mermaid diagram.",
+        "why": "it does not render in every reader, and on a phone it shrinks until its words cannot be read"
+    },
+    {
+        "name": "schema-fits-a-phone",
+        "family": "schemas",
+        "sentence": "A text schema is 40 columns wide at most.",
+        "why": "a phone shows about 40 columns of code, and a schema seen by halves explains nothing"
+    },
+    {
+        "name": "picture-has-alternative-text",
+        "family": "pictures",
+        "sentence": "A picture says in three words or more what it shows.",
+        "why": "it is all that remains when the picture does not load, or for someone who does not see it"
+    },
+    {
+        "name": "picture-follows-the-theme",
+        "family": "pictures",
+        "sentence": "A `*-light` picture has its `*-dark` twin, and the page shows the two through one `<picture>`.",
+        "why": "a white screenshot on a dark page dazzles, and a dark one disappears"
+    },
+    {
+        "name": "link-says-where",
+        "family": "words",
+        "sentence": "The text of a link names its destination: never `here`, `click here`, `this page`, `link` or a bare address.",
+        "why": "readers scan the links, and a screen reader lists them with nothing around them"
+    },
+    {
+        "name": "fence-names-its-language",
+        "family": "words",
+        "sentence": "A fenced block names its language.",
+        "why": "GitHub then colours it, and a tool knows a command from its output"
+    },
+    {
+        "name": "page-is-finishable",
+        "family": "words",
+        "sentence": "A page of `start/`, `guides/` or `concepts/` runs 2,000 words at most, fences and tables aside.",
+        "why": "past ten minutes a page is a reference, and it should be cut or moved there"
+    },
+    {
+        "name": "word-is-plain",
+        "family": "words",
+        "sentence": "A page uses the words its repository chose: `docs.words` maps each one to avoid to the one to write.",
+        "why": "two names for one thing make the reader look for a difference"
+    },
+    {
+        "name": "prose-has-no-dash",
+        "family": "words",
+        "sentence": "Prose uses commas, colons, semicolons, parentheses and full stops, never an em dash, nor an en dash between words.",
+        "why": "a dash joins two ideas without saying how they relate, which the reader is left to guess"
+    },
+    {
+        "name": "prose-block-is-short",
+        "family": "words",
+        "sentence": "A paragraph or a list item runs twelve lines at most.",
+        "why": "a wall of text is skipped, not read"
+    },
+    {
+        "name": "fenced-run-is-short",
+        "family": "words",
+        "sentence": "A fenced block breathes within fifteen lines.",
+        "why": "code with no blank line shows no steps"
+    },
+    {
+        "name": "long-section-has-subheadings",
+        "family": "words",
+        "sentence": "A section over thirty lines of prose is broken by a subheading or a list.",
+        "why": "a reader who comes back cannot find their place in it"
+    },
+    {
+        "name": "public-page-is-safe",
+        "family": "privacy",
+        "sentence": "Where `docs.public` is true, no page holds a private network address nor an e-mail address.",
+        "why": "a public page is copied within minutes, and what it gave away cannot be taken back"
+    },
+    {
+        "name": "page-reference-resolves",
+        "family": "skills",
+        "sentence": "Every manual page a skill names is one its package ships.",
+        "why": "a skill is read where it is installed, where nobody can correct it"
+    },
+    {
+        "name": "skill-frontmatter-reads",
+        "family": "skills",
+        "sentence": "A skill's `SKILL.md` opens on YAML that parses and states a name and a description.",
+        "why": "an installer that cannot read it keeps the old copy and says nothing"
+    },
+    {
+        "name": "skill-links-its-references",
+        "family": "skills",
+        "sentence": "A skill's `SKILL.md` links every page of its `references/` folder.",
+        "why": "an agent opens a reference only where the skill points to it"
+    },
+    {
+        "name": "page-is-well-formed",
+        "family": "hierarchy",
+        "sentence": "A page reads the same in every Markdown renderer: the rules of rumdl this package leaves on.",
+        "why": "a list or a table one renderer forgives, another shows as raw text"
+    }
+]

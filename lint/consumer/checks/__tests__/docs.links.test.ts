@@ -1,0 +1,148 @@
+import { describe, expect, test } from 'vitest';
+
+import { readPage } from '../../../kit/project/page.js';
+import { citedPaths, isTestFile, ownAddresses, unreadLinks } from '../docs.links.js';
+import type { Ground } from '../docs.links.js';
+import { fixesOf, foundBy } from './docs.page.fixtures.js';
+
+const FILES = new Set([
+    'README.md',
+    'docs',
+    'docs/x.md',
+    'lint/deep',
+    'docs/README.md',
+    'docs/a.png',
+    'lint/a.ts',
+]);
+
+const MAP = readPage('docs/README.md', '# Map\n\n## The parts\n');
+
+const GROUND: Ground = {
+    exists: (path) => FILES.has(path),
+    isIgnored: (path) => path === 'lint/built.ts' || path === 'docs/built.png',
+    page: (path) => (path === MAP.path ? MAP : null),
+};
+
+describe('docs.links', () => {
+    test('unreadLinks: HTML links and pictures reach a file, and an anchor its heading', () => {
+        // Given - tags that resolve, tags that do not, and a link by reference
+        const page = [
+            '<a href="README.md#the-parts">ok</a> <img src="a.png"> <img src="/docs/a.png">',
+            '<a href="gone.md">x</a> <img src="b.png" srcset="c.png 2x">',
+            '<a href="README.md#lost">x</a> <a href="../../out.md">x</a> <a href="https://a.example/#b">x</a>',
+            '<img src="built.png"> [x](gone.md)',
+            '',
+            '[map]: README.md#absent',
+        ];
+
+        // Then - each dead end once
+        expect(foundBy(unreadLinks(GROUND), page, 'docs/x.md')).toStrictEqual([
+            '2 html-link-resolves: gone.md names no file of this repository',
+            '2 html-link-resolves: b.png names no file of this repository',
+            '2 html-link-resolves: c.png names no file of this repository',
+            '3 link-anchor-resolves: #lost names no heading of docs/README.md',
+            '6 link-anchor-resolves: #absent names no heading of docs/README.md',
+        ]);
+    });
+
+    test('citedPaths: a path in backticks is on disk, beside the page or ignored, but in a record', () => {
+        // Given - paths that hold, one that does not, and two that are not this rule's
+        const page = '`lint/a.ts` `lint/built.ts` `lint/gone.ts` `src/x.ts` `a/b`';
+
+        // Then - the one that names nothing
+        expect([
+            foundBy(citedPaths(GROUND), page),
+            foundBy(citedPaths(GROUND), page, 'docs/decisions/001-a.md'),
+        ]).toStrictEqual([['1 path-resolves: `lint/gone.ts` names nothing on disk'], []]);
+    });
+
+    test('ownAddresses: an address of this repository names a file and a heading of today', () => {
+        // Given - addresses of this repository, of another one, of a tag, and one a program builds
+        const own = 'https://github.com/acme/a.b';
+        const text = [
+            `${own}/blob/main/docs/README.md#the-parts and ${own}/tree/main/docs/ and ${own}/tree/main.`,
+            `${own}/blob/main/docs/gone.md.`,
+            `${own}/blob/main/docs/README.md#lost ${own}/blob/main/lint/a.ts#L3-L9`,
+            `https://github.com/acme/other/blob/main/x ${own}/blob/v1/x`,
+            `${own}/blob/main/docs/\${page}.md`,
+        ].join('\n');
+
+        // Then - the two that lead nowhere
+        expect(
+            ownAddresses(
+                'acme/a.b',
+                GROUND,
+            )(text).map(({ found, line, name }) => [line, name, found]),
+        ).toStrictEqual([
+            [
+                2,
+                'own-address-resolves',
+                'the address names docs/gone.md, which this repository does not hold',
+            ],
+            [3, 'own-address-resolves', '#lost names no heading of docs/README.md'],
+        ]);
+    });
+
+    test('isTestFile: a test invents the addresses it holds', () => {
+        // Given - a test in each place one sits, and a source
+        const files = ['specs/a.spec.ts', 'src/__tests__/a.test.ts', 'src/specs.ts'];
+
+        // Then - only the source is read
+        expect(files.map((path) => isTestFile(path))).toStrictEqual([true, true, false]);
+    });
+
+    test('unreadLinks: reads an anchor of the page itself, a link from the root, and no file outside', () => {
+        // Given - the map linking its own headings, itself from the root, a line of a file and a sibling
+        const page = [
+            '<a href="#the-parts">x</a> <a href="#own">x</a> <a href="/docs/README.md#own">x</a>',
+            '<a href="README.md">x</a> <a href="/lint/a.ts#L3">x</a> <a href="../../out.md#own">x</a>',
+            '[x](#own)',
+        ];
+
+        // Then - the two anchors nobody wrote; rumdl reads the last line
+        expect(foundBy(unreadLinks(GROUND), page, 'docs/README.md')).toStrictEqual([
+            '1 link-anchor-resolves: #own names no heading of docs/README.md',
+            '1 link-anchor-resolves: #own names no heading of docs/README.md',
+        ]);
+    });
+
+    test('ownAddresses: leaves the lines of a page, the end of a sentence and what a program builds', () => {
+        // Given - four addresses that hold, or that nobody can judge
+        const own = 'https://github.com/acme/a.b';
+        const text = [
+            `${own}/blob/main/docs/README.md#L3 ${own}/blob/main/docs/README.md...`,
+            `${own}/blob/main/docs/gone-<page>.md ${own}/tree/main/#lost`,
+        ].join('\n');
+
+        // Then - nothing
+        expect(ownAddresses('acme/a.b', GROUND)(text)).toStrictEqual([]);
+    });
+
+    test('unreadLinks and citedPaths: read a folder with its last bar or without', () => {
+        // Given - two folders that exist
+        // Then - nothing to say
+        expect([
+            foundBy(unreadLinks(GROUND), '<a href="/docs/">x</a>'),
+            foundBy(citedPaths(GROUND), '`lint/deep/`'),
+        ]).toStrictEqual([[], []]);
+    });
+
+    test('citedPaths and ownAddresses: say how to repair', () => {
+        // Given - a path, a file and a heading that are gone
+        const own = 'https://github.com/acme/a.b/blob/main/docs';
+        const fixes = [
+            ...fixesOf(citedPaths(GROUND), '`lint/gone.ts`'),
+            ...ownAddresses(
+                'acme/a.b',
+                GROUND,
+            )(`${own}/gone.md ${own}/README.md#lost`).map(({ fix }) => fix),
+        ];
+
+        // Then - one sentence each
+        expect(fixes).toStrictEqual([
+            "write the path as it is today; a path of the reader's own project goes in a fence",
+            'correct the address, or link the page by its relative path',
+            'copy the anchor from the heading it names, or drop it',
+        ]);
+    });
+});

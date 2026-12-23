@@ -1,0 +1,62 @@
+description: names every kind of mistake in the shape of a manual and of its decisions
+fixture: ./__fixtures__/manual/
+runs:
+    - command: check
+      exit: 1
+      stdout: |4
+           START  Running quality checks
+
+           RUN  Config (one file)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Documentation (@jterrazz/documentation)
+
+          docs/README.md:1:1: error docs(map-matches-pages): found: the map links guides/gone.md, which has no file · why: a page the map leaves out is a page no reader finds · fix: remove the row, or write the page · read: docs/reference/rules.md#map-matches-pages
+          docs/README.md:1:1: error docs(map-matches-pages): found: the map does not link guides/Old-notes.md · why: a page the map leaves out is a page no reader finds · fix: add a row that links guides/Old-notes.md and says what the reader finds there · read: docs/reference/rules.md#map-matches-pages
+          docs/guides/deep/:1:1: error docs(section-is-flat): found: docs/guides/deep/ is a folder inside a section · why: a folder inside a section is a section the map cannot show · fix: move its pages up into docs/guides/, each named for its subject · read: docs/reference/rules.md#section-is-flat
+          docs/guides/Old-notes.md:1:1: error docs(page-named-in-kebab-case): found: docs/guides/Old-notes.md is not kebab-case.md · why: the map gives the order, and a number in a name moves every link when a page is added · fix: rename it in lowercase words joined by single hyphens, and order the pages in the map · read: docs/reference/rules.md#page-named-in-kebab-case
+          docs/guides/Old-notes.md:1:1: error docs(page-names-a-subject): found: docs/guides/Old-notes.md names the state of a piece of work (notes) · why: a draft or a review is out of date the day the work moves, and git already keeps the history · fix: name the subject it explains, or delete it: a choice is a decision record, the rest is in git · read: docs/reference/rules.md#page-names-a-subject
+          docs/concepts/architecture.md:1:1: error docs(required-pages-present): found: docs/concepts/architecture.md is missing · why: these are the three questions every contributor asks on the first day · fix: write it, and link it from the map · read: docs/reference/rules.md#required-pages-present
+          docs/guides/test.md:1:1: error docs(required-pages-present): found: docs/guides/test.md is missing · why: these are the three questions every contributor asks on the first day · fix: write it, and link it from the map · read: docs/reference/rules.md#required-pages-present
+          docs/guides/release.md:1:1: error docs(release-guide-present-when-shipping): found: docs/guides/release.md is missing, and this repository ships an image (a Dockerfile) · why: a release nobody wrote down is one only its author can repeat · fix: write how a release is cut and how to know it worked, and link it from the map · read: docs/reference/rules.md#release-guide-present-when-shipping
+          docs/agents/:1:1: error docs(no-unknown-subfolder): found: docs/agents/ is none of start/, guides/, concepts/, reference/, decisions/, _assets/ · why: a reader who knows one repository of the family then knows where to look in every other · fix: move each page to the section of the reader who needs it, and each picture to docs/_assets/ · read: docs/reference/rules.md#no-unknown-subfolder
+          docs/loose.md:1:1: error docs(no-loose-file): found: docs/loose.md sits outside the sections · why: a file outside the sections has no kind of reader, so nobody knows when to open it · fix: move it under start/, guides/, concepts/ or reference/, or under _assets/ when a page shows it · read: docs/reference/rules.md#no-loose-file
+          docs/decisions/first.md:1:1: error docs(decision-named-by-number-and-subject): found: docs/decisions/first.md is not NNN-kebab-case.md · why: the number is how people cite it and the subject is how they recognise it · fix: rename it with its number and its subject · read: docs/reference/rules.md#decision-named-by-number-and-subject
+          docs/decisions/001-a.md:1:1: error docs(decision-heading-carries-its-number): found: it opens on `# The first call` · why: a record cited by its number is checked against its title · fix: open it on `# ADR-001: Title` · read: docs/reference/rules.md#decision-heading-carries-its-number
+          docs/decisions/003-c.md:1:1: error docs(decision-replacement-is-mutual): found: it replaces ADR-001, which says so, and never names it · why: a reader who lands on either must learn which one holds · fix: write `Supersedes [ADR-001](001-a.md).` under its date · read: docs/reference/rules.md#decision-replacement-is-mutual
+          docs/decisions/004-d.md:1:1: error docs(decision-replacement-is-mutual): found: ADR-003 replaces it, and its status is still `Accepted` · why: a reader who lands on either must learn which one holds · fix: set its status to `Superseded by [ADR-003](003-c.md)` · read: docs/reference/rules.md#decision-replacement-is-mutual
+          docs/decisions/004-e.md:1:1: error docs(decision-status-known): found: the record states no status · why: a reader must know whether the decision still holds before reading it · fix: write `**Status:** Proposed`, `Accepted`, `Deprecated` or `Superseded by [ADR-NNN](file.md)` · read: docs/reference/rules.md#decision-status-known
+          docs/decisions/005-f.md:1:1: error docs(decision-status-known): found: its status is `Draft` · why: a reader must know whether the decision still holds before reading it · fix: write `**Status:** Proposed`, `Accepted`, `Deprecated` or `Superseded by [ADR-NNN](file.md)` · read: docs/reference/rules.md#decision-status-known
+          docs/decisions/:1:1: error docs(decisions-numbered-contiguously): found: the records run 001, 003, 004, 005 · why: a gap reads as a record somebody removed · fix: number them from 001 with no gap; a record that moves here takes the next number · read: docs/reference/rules.md#decisions-numbered-contiguously
+          docs/decisions/004-e.md:1:1: error docs(decision-number-unique): found: ADR-004 is claimed by 004-d.md and 004-e.md · why: a number two records share cites neither · fix: give the later one the next free number · read: docs/reference/rules.md#decision-number-unique
+          docs/decisions/README.md:1:1: error docs(decision-listed-in-the-map): found: the decisions folder keeps an index of its own · why: a hand-written index is a copy, and it is wrong as soon as a record is added · fix: delete it, and link decisions/ from the map: the records list themselves · read: docs/reference/rules.md#decision-listed-in-the-map
+          docs/decisions/_template.md:1:1: error docs(decision-template-present): found: docs/decisions/_template.md is missing · why: whoever writes the next record starts from the shape of the others · fix: copy the decision template of @jterrazz/documentation there · read: docs/reference/rules.md#decision-template-present
+          CLAUDE.md:1:1: error docs(brief-routes-to-the-map): found: CLAUDE.md is missing · why: an agent opens the brief first, and what the brief does not point to it never reads · fix: name docs/README.md in CLAUDE.md, as the place where the rest is written · read: docs/reference/rules.md#brief-routes-to-the-map
+          AGENTS.md:1:1: error docs(no-agents-brief): found: AGENTS.md is a second brief beside CLAUDE.md · why: two briefs drift apart, and two agents then follow two sets of instructions · fix: keep one text: merge the two in CLAUDE.md, and make AGENTS.md a symlink to it or delete it · read: docs/reference/rules.md#no-agents-brief
+          docs/guides/develop.md:1:1: error docs(no-cross-repository-link): found: docs/guides/develop.md links ../../../other/README.md, outside this repository · why: the path works only on the machine where the two clones sit side by side · fix: link the page by its full https address · read: docs/reference/rules.md#no-cross-repository-link
+          docs/guides/develop.md:1:1: error docs(no-cross-repository-link): found: docs/guides/develop.md links /etc/hosts, outside this repository · why: the path works only on the machine where the two clones sit side by side · fix: link the page by its full https address · read: docs/reference/rules.md#no-cross-repository-link
+          README.md:5:1: error docs(readme-answers-the-newcomer): found: `## How it works` comes before the question it follows · why: a visitor asks these four questions in this order, and leaves at the first one with no answer · fix: order them `## Why it exists`, `## How it works`, `## Try it` or `## Install`, `## Find your way` · read: docs/reference/rules.md#readme-answers-the-newcomer
+          README.md:1:1: error docs(readme-answers-the-newcomer): found: no section says how to try it · why: a visitor asks these four questions in this order, and leaves at the first one with no answer · fix: add `## Try it` or `## Install` · read: docs/reference/rules.md#readme-answers-the-newcomer
+          README.md:1:1: error docs(readme-answers-the-newcomer): found: no section says where to go next · why: a visitor asks these four questions in this order, and leaves at the first one with no answer · fix: add `## Find your way` · read: docs/reference/rules.md#readme-answers-the-newcomer
+          README.md:1:1: error docs(readme-answers-the-newcomer): found: no link leads to the map of the manual · why: a visitor asks these four questions in this order, and leaves at the first one with no answer · fix: link docs/README.md from `## Find your way` · read: docs/reference/rules.md#readme-answers-the-newcomer
+          docs/README.md:5:10: error docs(link-resolves): found: Relative link 'guides/gone.md' does not exist · why: a dead link ends the visit · fix: correct the path, or remove the link · read: docs/reference/rules.md#link-resolves
+          docs/guides/develop.md:3:21: error docs(link-resolves): found: Relative link '../../../other/README.md' does not exist · why: a dead link ends the visit · fix: correct the path, or remove the link · read: docs/reference/rules.md#link-resolves
+          found: every finding above, and .studio/baseline.json records no `docs/` entry in its `docs` section to hold one · why: a project that recorded no debt is held at zero, so each finding fails the run as new debt · fix: fix them, or run 'typescript baseline' to record where the project stands · read: docs/guides/adopt.md#record-the-debt
+          ✗ Failed with exit code 1 ({{duration}})
+
+           RUN  Comments (styles, scripts, YAML)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Names (tree)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Secrets (credentials)
+
+          ✓ Passed ({{duration}})
+
+           END  Finalizing quality checks
+
+          ✗ Some checks failed, first Documentation (@jterrazz/documentation): docs/README.md:1:1: error docs(map-matches-pages): found: the map links guides/gone.md, which has no file · why: a page the map leaves out is a page no reader finds · fix: remove the row, or write the page · read: docs/reference/rules.md#map-matches-pages

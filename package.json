@@ -1,0 +1,86 @@
+{
+    "name": "@jterrazz/documentation",
+    "version": "0.0.0",
+    "description": "Judges the documentation of a repository, shows its pages as GitHub does on a phone and a desk, and carries the standard they are written by.",
+    "keywords": [
+        "adr",
+        "docs",
+        "documentation",
+        "github",
+        "links",
+        "lint",
+        "markdown",
+        "readme"
+    ],
+    "license": "MIT",
+    "author": "Jean-Baptiste Terrazzoni <contact@jterrazz.com>",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/jterrazz/package-documentation"
+    },
+    "bin": {
+        "documentation": "./dist/documentation.js"
+    },
+    "files": [
+        "dist",
+        "!dist/**/*.map",
+        "docs",
+        "!docs/guides/test.md",
+        "!docs/decisions",
+        "templates"
+    ],
+    "type": "module",
+    "imports": {
+        "#checker": "./dist/checker.js"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./config": {
+            "types": "./dist/config.d.ts",
+            "import": "./dist/config.js"
+        }
+    },
+    "publishConfig": {
+        "registry": "https://registry.npmjs.org/"
+    },
+    "scripts": {
+        "build": "typescript build",
+        "docs": "npm run build && node .artifacts/dev/self.js chapters",
+        "lint": "typescript check",
+        "test": "vitest --run"
+    },
+    "dependencies": {
+        "github-markdown-css": "5.9.0",
+        "marked": "^18.0.0",
+        "rumdl": "0.3.0",
+        "yaml": "^2.9.1"
+    },
+    "devDependencies": {
+        "@jterrazz/test": "^19.2.0",
+        "@jterrazz/typescript": "file:.artifacts/packages/jterrazz-typescript-13.0.0.tgz",
+        "@types/node": "^26.6.2",
+        "oxlint": "1.98.0",
+        "playwright": "1.63.0",
+        "vitest": "5.0.5"
+    },
+    "peerDependencies": {
+        "@jterrazz/typescript": "^13.0.0",
+        "playwright": "^1.63.0"
+    },
+    "peerDependenciesMeta": {
+        "playwright": {
+            "optional": true
+        }
+    },
+    "overrides": {
+        "@jterrazz/test": {
+            "@jterrazz/typescript": "$@jterrazz/typescript"
+        }
+    },
+    "engines": {
+        "node": ">=24"
+    }
+}

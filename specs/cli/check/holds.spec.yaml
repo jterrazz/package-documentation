@@ -1,0 +1,28 @@
+description: passes a repository of pages with no code and no package.json
+fixture: ../__fixtures__/holds/
+runs:
+    - command: check
+      exit: 0
+      stdout: |4
+           START  Running quality checks
+
+           RUN  Config (one file)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Documentation (@jterrazz/documentation)
+
+          .studio/baseline.json › docs: nothing held
+          ✓ Passed ({{duration}})
+
+           RUN  Names (tree)
+
+          ✓ Passed ({{duration}})
+
+           RUN  Secrets (credentials)
+
+          ✓ Passed ({{duration}})
+
+           END  Finalizing quality checks
+
+          ✓ All checks passed

@@ -266,7 +266,7 @@
     {
         "name": "public-page-is-safe",
         "family": "privacy",
-        "sentence": "Where `docs.public` is true, no page holds a private network address nor an e-mail address.",
+        "sentence": "Where `docs.public` is true, no page holds a private network address nor an e-mail address. An address kept for examples and the name of an SSH algorithm (`session-bind@openssh.com`) are neither.",
         "why": "a public page is copied within minutes, and what it gave away cannot be taken back"
     },
     {

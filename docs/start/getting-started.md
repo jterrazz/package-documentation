@@ -11,12 +11,11 @@ the first run is mostly red.
 | It looks for              | What it holds                                                             |
 | ------------------------- | ------------------------------------------------------------------------- |
 | `README.md`               | Four sections: `Why it exists`, `How it works`, `Try it`, `Find your way` |
-| `CLAUDE.md`, the brief    | What a coding agent reads first. It links the map and the constitution    |
-| `CONSTITUTION.md`         | What the maintainer expects. Only they change it                          |
+| `CLAUDE.md`, the brief    | What a coding agent reads first. It names `docs/README.md`                |
 | `docs/README.md`, the map | One line per page of `docs/`                                              |
 | Three pages in `docs/`    | `concepts/architecture.md`, `guides/develop.md` and `guides/test.md`      |
 
-A repository with no code may live with a good README and its constitution. If it has a `docs/`, it
+A repository with no code may live with a good README alone. If it has a `docs/`, it
 owes the brief and the map, and not the three pages.
 
 There are two ways in:

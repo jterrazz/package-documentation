@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { pagesIn } from '../scope.js';
 
 const DOCUMENTATION = [
+    'CONSTITUTION.md',
     'README.md',
     'apps/web/README.md',
     'CLAUDE.md',
@@ -28,6 +29,9 @@ const OTHERS = [
     'packages/a/vendor/CLAUDE.md',
     'skills/notes.md',
     'MY-README.md',
+    'apps/web/CONSTITUTION.md',
+    'docs/_drafts/CONSTITUTION.md',
+    'MY-CONSTITUTION.md',
 ];
 
 describe('scope', () => {

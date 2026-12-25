@@ -9,6 +9,7 @@ const TEMPLATES = resolve(import.meta.dirname, '../../../templates');
 
 const COPIED = [
     ['concept.md', 'docs/concepts/architecture.md'],
+    ['constitution.md', 'CONSTITUTION.md'],
     ['decision.md', 'docs/decisions/_template.md'],
     ['guide.md', 'docs/guides/develop.md'],
     ['guide.md', 'docs/guides/release.md'],

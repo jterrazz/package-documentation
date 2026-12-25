@@ -84,6 +84,24 @@
         "why": "a visitor asks these four questions in this order, and leaves at the first one with no answer"
     },
     {
+        "name": "constitution-present",
+        "family": "manual",
+        "sentence": "Every repository, with code or without, carries a `CONSTITUTION.md` at its root: what its maintainer expects of it.",
+        "why": "without it an agent guesses what the maintainer wants from the code, and takes a mistake for a wish"
+    },
+    {
+        "name": "constitution-keeps-its-shape",
+        "family": "manual",
+        "sentence": "The constitution opens on `# Constitution` and the sentences every one shares, then holds `Why it exists`, `What I expect`, `What I refuse`, `Where it goes` and `Where it stops`, in that order and no other. The last four hold articles, the second and the third at least one. Each opens on its number and a bold name, the numbers run from 1 through the whole page, and the page runs 700 words at most. Once an article ends on `_To confirm._`, the opening says what the mark means.",
+        "why": "people cite an article by its number, and a page this short is read whole before each change"
+    },
+    {
+        "name": "brief-routes-to-the-constitution",
+        "family": "manual",
+        "sentence": "Where there is a root `CLAUDE.md`, it links `CONSTITUTION.md`.",
+        "why": "an agent reads only what its brief points to, and this page says what no agent may decide"
+    },
+    {
         "name": "decision-named-by-number-and-subject",
         "family": "decisions",
         "sentence": "A decision record is named `NNN-kebab-case.md`.",

@@ -65,15 +65,21 @@ export function plainWords(words: Readonly<Record<string, string>>): (page: Page
     };
 }
 
+/** How many words a page runs, its fences and its tables aside. */
+export function wordsIn({ cited }: Page): number {
+    const prose = cited
+        .split('\n')
+        .filter((line) => !/^\s*\|/u.test(line))
+        .join('\n');
+
+    return plainText(prose).match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu)?.length ?? 0;
+}
+
 export function finishable(page: Page): Judged[] {
     if (!isReadThrough(page.path)) {
         return [];
     }
-    const prose = page.cited
-        .split('\n')
-        .filter((line) => !/^\s*\|/u.test(line))
-        .join('\n');
-    const words = plainText(prose).match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu)?.length ?? 0;
+    const words = wordsIn(page);
 
     return words <= WORD_LIMIT
         ? []

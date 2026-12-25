@@ -1,6 +1,6 @@
 import { headingsOf } from './headings.js';
 import type { Heading } from './headings.js';
-import { linksOf } from './links.js';
+import { linksOf, localTarget } from './links.js';
 import type { Link } from './links.js';
 import { masked } from './masked.js';
 import type { Masked } from './masked.js';
@@ -29,6 +29,13 @@ export function readPage(path: string, text: string): Page {
     };
 }
 
+/** Every path of this repository a page links, as it is written from the page. */
+export const localPathsOf = ({ links }: Pick<Page, 'links'>): string[] =>
+    links
+        .map(({ target }) => localTarget(target))
+        .filter((local) => local !== null)
+        .map(({ path }) => path.replace(/^\.\//u, ''));
+
 /** Every name a link may put after `#` on this page: its headings, as GitHub writes them, and the ids of its HTML. */
 export function anchorsOfPage(page: Pick<Page, 'headings' | 'prose'>): Set<string> {
     const ids = [...page.prose.matchAll(TAG)].flatMap(([tag]) =>
@@ -53,8 +60,12 @@ const RECORD = /(?:^|\/)decisions\/\d{3}-[^/]+\.md$/u;
 /** A numbered decision record: a page frozen on the day it was written. */
 export const isDecisionRecord = (path: string): boolean => RECORD.test(path);
 
-/** A page written for a reader: the manual's, and every README. An agent's brief or skill, a wiki and a frozen record are not. */
+/** What the maintainer expects of the repository, at its root. */
+export const CONSTITUTION = 'CONSTITUTION.md';
+
+/** A page written for a reader: the manual's, every README and the constitution. An agent's brief or skill, a wiki and a frozen record are not. */
 export const isReaderPage = (path: string): boolean =>
+    path === CONSTITUTION ||
     /(?:^|\/)README\.md$/u.test(path) ||
     (path.startsWith('docs/') && !isDecisionRecord(path) && !path.endsWith('/_template.md'));
 

@@ -2,6 +2,8 @@
 
 Judges a repository's pages, shows them as GitHub does, and carries the standard they are written by. This file routes; the manual says the rest, and [`docs/README.md`](docs/README.md) is its map.
 
+[The constitution](CONSTITUTION.md) says what the maintainer expects of this package. Follow it, question it, and never edit it.
+
 ## Before you change something
 
 | You change                    | Read first                                                |

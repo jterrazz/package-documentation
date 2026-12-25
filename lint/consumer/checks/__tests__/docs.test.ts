@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { auditDocs } from '../docs.js';
-import { brokenIn, foundIn, manual } from './docs.manual.fixtures.js';
+import { brokenIn, constitution, foundIn, manual } from './docs.manual.fixtures.js';
 
 describe('docs', () => {
     test('auditDocs: says nothing of a manual that holds', () => {
@@ -83,7 +83,7 @@ describe('docs', () => {
         // Given - no brief, a brief that routes nowhere, and two briefs
         const trees = [
             manual({ brief: null }),
-            manual({ brief: 'Run make.' }),
+            manual({ brief: 'Run make, then [read](CONSTITUTION.md).' }),
             manual({ secondBrief: true }),
         ];
 
@@ -149,7 +149,7 @@ describe('docs', () => {
         const trees = readmes.map((text) => ({
             ...manual({ brief: null, content: true }),
             files: [],
-            pages: { 'README.md': text },
+            pages: { 'CONSTITUTION.md': constitution(), 'README.md': text },
         }));
 
         // Then - the four questions, and neither a manual, a brief nor a link to a map
@@ -162,7 +162,11 @@ describe('docs', () => {
     test('auditDocs: asks a repository of content that has a manual for its map, not for the pages of a code base', () => {
         // Given - `docs/` holding one guide, then holding it with a map, a brief and a README that lead there
         const drop = ['docs/concepts/architecture.md', 'docs/guides/develop.md'];
-        const bare = { ...manual({ content: true, drop }), brief: null, pages: {} };
+        const bare = {
+            ...manual({ content: true, drop }),
+            brief: null,
+            pages: { 'CONSTITUTION.md': constitution() },
+        };
         const led = manual({
             content: true,
             drop,

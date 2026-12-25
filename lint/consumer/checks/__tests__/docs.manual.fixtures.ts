@@ -7,6 +7,38 @@ const README =
 const MAP =
     '# Map\n\n[a](concepts/architecture.md) [b](./guides/develop.md#loop) [c](guides/test.md) [d](decisions/)\n';
 
+const OPENING =
+    'What I, the maintainer, expect of A. Only I change this page: an agent may question it, never edit it.\nWhen the code disagrees with it, the code is wrong.\n\nAn article marked *To confirm* was understood from the project, and waits for my word.';
+
+const SECTIONS: readonly (readonly [string, string])[] = [
+    ['Why it exists', 'It sells one thing.'],
+    ['What I expect', '1. **It opens.** At once.\n2. **It closes.** At night. *To confirm.*'],
+    ['What I refuse', '3. **A second shop.** One is enough.'],
+    ['Where it goes', '4. **Abroad.** One day.'],
+    ['Where it stops', '5. **At the door.** You carry the bag.'],
+];
+
+/** A constitution that holds, and what a test changes of it: its opening, its sections, one of them by its title. */
+export const constitution = ({
+    change = {},
+    opening = OPENING,
+    sections = SECTIONS,
+    title = '# Constitution',
+}: {
+    change?: Readonly<Record<string, string>>;
+    opening?: string;
+    sections?: typeof SECTIONS;
+    title?: string;
+} = {}): string =>
+    [
+        title,
+        opening,
+        ...sections.map(([name, text]) => `## ${name}\n\n${change[name] ?? text}`),
+    ].join('\n\n');
+
+/** The sections of a constitution that holds, in their order. */
+export const constitutionSections = SECTIONS;
+
 const SECTION_FILES = [
     'docs/',
     'docs/README.md',
@@ -29,10 +61,15 @@ export function manual({
     pages?: Record<string, string>;
 } = {}): DocsTree {
     return {
-        brief: 'Read docs/README.md.',
+        brief: 'Read docs/README.md and [the constitution](CONSTITUTION.md).',
         content: false,
         files: [...SECTION_FILES, ...add].filter((path) => !drop.includes(path)),
-        pages: { 'README.md': README, 'docs/README.md': MAP, ...pages },
+        pages: {
+            'CONSTITUTION.md': constitution(),
+            'README.md': README,
+            'docs/README.md': MAP,
+            ...pages,
+        },
         secondBrief: false,
         ships: { dockerfile: false, infrastructure: false, publishable: false },
         ...rest,

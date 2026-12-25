@@ -1,6 +1,8 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { CONSTITUTION } from './page.js';
+
 /** What a repository's manual is, read once: every rule about its shape is a function of this value. */
 export type DocsTree = {
     /** The text of the root `CLAUDE.md`, or `null` when there is none. */
@@ -9,7 +11,7 @@ export type DocsTree = {
     readonly content: boolean;
     /** Every path under `docs/`, sorted, a folder with its trailing slash, `docs/` itself included. */
     readonly files: readonly string[];
-    /** The text of the root `README.md` and of every Markdown page under `docs/`, by path. */
+    /** The text of the root `README.md`, of the root `CONSTITUTION.md` and of every Markdown page under `docs/`, by path. */
     readonly pages: Readonly<Record<string, string>>;
     /** What asks the manual for its release guide. */
     readonly ships: {
@@ -82,7 +84,11 @@ export function readDocsTree(
     { content, members = [], publishable }: Declared,
 ): DocsTree {
     const files = existsSync(join(root, 'docs')) ? under(root, 'docs') : [];
-    const pages = ['README.md', ...files.filter((path) => path.endsWith('.md'))].flatMap((path) => {
+    const pages = [
+        'README.md',
+        CONSTITUTION,
+        ...files.filter((path) => path.endsWith('.md')),
+    ].flatMap((path) => {
         const text = textOf(join(root, path));
 
         return text === null ? [] : [[path, text] as const];

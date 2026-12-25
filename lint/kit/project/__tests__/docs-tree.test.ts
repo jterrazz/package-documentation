@@ -22,6 +22,7 @@ describe('docs-tree', () => {
         // Given - a manual with a picture, a page out of it, and a brief
         const root = repository({
             'CLAUDE.md': 'brief',
+            'CONSTITUTION.md': 'constitution',
             'README.md': 'readme',
             'docs/README.md': 'map',
             'docs/_assets/a.svg': 'picture',
@@ -42,6 +43,7 @@ describe('docs-tree', () => {
                 'docs/guides/test.md',
             ],
             pages: {
+                'CONSTITUTION.md': 'constitution',
                 'README.md': 'readme',
                 'docs/README.md': 'map',
                 'docs/guides/test.md': 'guide',

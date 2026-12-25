@@ -19,6 +19,14 @@ The standard is one page, [Write a page people finish (docs/guides/write-docs.md
 8. **Have a newcomer read it.** Hand the page alone to someone, or to a fresh agent, that knows nothing of the project. Ask what it is for, what to do first and what stayed unclear.
 9. **Correct the page** where they stumbled, never your question. Then read only the titles, top to bottom: they should tell the story.
 
+## The page you never edit
+
+`CONSTITUTION.md` belongs to the maintainer. Read it before you change the project, and cite its articles by number.
+
+- To question it, or when a finding names it, ask the maintainer. Give the article, the case and the sentence you would write. `typescript fix` may still align its Markdown.
+- Never change the page to make the code right: the code is what moves.
+- Where there is none, propose a first draft from the template `constitution.md`, in the maintainer's first person. End each article you inferred with `_To confirm._`, and never remove that mark yourself.
+
 ## When a rule seems wrong
 
 Say so with the page and the finding. Do not bend a good sentence to please a rule: noise is worse than a missing rule, and `docs/guides/develop.md` says how one changes.

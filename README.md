@@ -81,7 +81,7 @@ README.md:12:5:
 ```
 
 The first run expects a certain shape: a README with four sections, a short brief for
-coding agents and a small `docs/`.
+coding agents, a small `docs/`, and one page only the maintainer writes, the constitution.
 [See it, and the two ways in](docs/start/getting-started.md#what-the-check-expects).
 
 No code in your repository, and no `package.json`? It works there too, with
@@ -95,6 +95,7 @@ No code in your repository, and no `package.json`? It works there too, with
 | Write a page people finish          | [The standard](docs/guides/write-docs.md)        |
 | Turn it on where many pages are old | [Adopt it with old pages](docs/guides/adopt.md)  |
 | Know what a rule asks, and why      | [Rules](docs/reference/rules.md)                 |
+| Know what it will never do          | [The constitution](CONSTITUTION.md)              |
 | Change this package                 | [Develop](docs/guides/develop.md)                |
 | See every page                      | [The map](docs/README.md)                        |
 

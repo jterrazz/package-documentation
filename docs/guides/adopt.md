@@ -27,6 +27,19 @@ Commit the file. From then on, `npx typescript check` passes while the counts ho
 - **One fewer asks you to lower the count.** `npx typescript fix` does it, so what
   you repaired stays repaired.
 
+## Write the constitution
+
+From version 1.1, every repository owes a `CONSTITUTION.md` at its root: what its
+maintainer expects of it. One that upgrades without the page fails its check, on purpose.
+
+1. **Copy the template**, `constitution.md`, to the root of the repository.
+2. **Write the articles, if you are the maintainer.** Anyone else, an agent included, may only
+   propose a first draft. Each article you worked out from the project ends on `_To confirm._`.
+3. **Link it** from `CLAUDE.md`, and say there that an agent follows this page and never edits it.
+4. **Confirm.** The maintainer corrects each marked article and removes its mark.
+
+Not ready to write it today? Its absence is a finding like the others, and the baseline holds it.
+
 ## Repair in the order readers suffer
 
 1. `link-resolves`, `link-anchor-resolves` and `html-link-resolves`: a dead link ends the visit.

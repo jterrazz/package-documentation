@@ -24,9 +24,6 @@ describe('index', () => {
         });
 
         // Then - it judged the folder it stands in
-        expect([stdout, stderr]).toStrictEqual([
-            'docs/manual-present,docs/constitution-present\n',
-            '',
-        ]);
+        expect([stdout, stderr]).toStrictEqual(['docs/manual-present\n', '']);
     });
 });

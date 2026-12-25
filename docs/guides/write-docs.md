@@ -68,16 +68,6 @@ Set [`docs.public`](../reference/settings.md#settings) and the check watches the
 
 A last section, `## Next`: one to three links, each saying what the reader finds there.
 
-## The one page you do not edit
-
-`CONSTITUTION.md`, at the root, says what the maintainer expects of the project. Only the
-maintainer changes it, because a page that follows the code can no longer correct it.
-
-- **You disagree with an article?** Ask, with its number and the case that breaks it.
-- **The code disagrees with it?** Change the code.
-- **A finding names this page?** Hand it to the maintainer, with the sentence you would write.
-- **There is no such page yet?** [Propose a first draft](adopt.md#write-the-constitution).
-
 ## Before you propose it
 
 1. Run every command on the page.

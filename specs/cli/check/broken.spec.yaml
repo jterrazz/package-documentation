@@ -13,7 +13,6 @@ runs:
            RUN  Documentation (@jterrazz/documentation)
 
           docs/agents/:1:1: error docs(no-unknown-subfolder): found: docs/agents/ is none of start/, guides/, concepts/, reference/, decisions/, _assets/ · why: a reader who knows one repository of the family then knows where to look in every other · fix: move each page to the section of the reader who needs it, and each picture to docs/_assets/ · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#no-unknown-subfolder
-          CLAUDE.md:1:1: error docs(brief-routes-to-the-constitution): found: CLAUDE.md does not link CONSTITUTION.md · why: an agent reads only what its brief points to, and this page says what no agent may decide · fix: link CONSTITUTION.md from CLAUDE.md, as the page an agent follows and never edits · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#brief-routes-to-the-constitution
           docs/_assets/unused.svg:1:1: error docs(picture-is-used): found: no tracked file shows or links it · why: an unused picture is downloaded by every clone and updated by nobody · fix: show it, link it, or delete it: git keeps its history · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#picture-is-used
           docs/guides/develop.md:5:13: error docs(link-resolves): found: Relative link 'setup.md' does not exist · why: a dead link ends the visit · fix: correct the path, or remove the link · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#link-resolves
           docs/guides/develop.md:7:18: error docs(link-resolves): found: Relative link '../_assets/lost.png' does not exist · why: a dead link ends the visit · fix: correct the path, or remove the link · read: https://github.com/jterrazz/package-documentation/blob/main/docs/reference/rules.md#link-resolves
@@ -50,7 +49,7 @@ runs:
            TYPESCRIPT  Recording the baseline...
 
           .studio/baseline.json › typescript written: 0 finding(s) across 0 rule(s)
-          .studio/baseline.json › docs written: 18 finding(s) across 16 rule(s)
+          .studio/baseline.json › docs written: 17 finding(s) across 15 rule(s)
     - command: check
       exit: 0
       stdout: |4
@@ -62,7 +61,7 @@ runs:
 
            RUN  Documentation (@jterrazz/documentation)
 
-          .studio/baseline.json › docs: 18 held across 16 rules
+          .studio/baseline.json › docs: 17 held across 15 rules
           ✓ Passed ({{duration}})
 
            RUN  Names (tree)

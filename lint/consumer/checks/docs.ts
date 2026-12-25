@@ -1,8 +1,8 @@
 // invariant: nothing here reads the filesystem, so a clone nobody installed into is judged the same.
 import type { DocsTree } from '../../kit/project/docs-tree.js';
-import { localPathsOf, readPage } from '../../kit/project/page.js';
+import { localTarget } from '../../kit/project/links.js';
+import { readPage } from '../../kit/project/page.js';
 import { checkNamed } from './docs.check.js';
-import { auditConstitution } from './docs.constitution.js';
 import { auditDecisions } from './docs.decisions.js';
 import { auditPages, pagesOf, SECTIONS } from './docs.pages.js';
 import { auditReadme } from './docs.readme.js';
@@ -22,7 +22,11 @@ const MAP = 'docs/README.md';
 const isSectionPage = (path: string): boolean =>
     SECTIONS.some((section) => path.startsWith(section));
 
-const linkedFrom = (path: string, text: string): string[] => localPathsOf(readPage(path, text));
+const linkedFrom = (path: string, text: string): string[] =>
+    readPage(path, text)
+        .links.map(({ target }) => localTarget(target))
+        .filter((local) => local !== null)
+        .map((local) => local.path.replace(/^\.\//u, ''));
 
 function auditMap(report: Report, { files, pages }: DocsTree): void {
     const map = pages[MAP];
@@ -126,7 +130,7 @@ const climbsOut = (from: string, target: string): boolean => {
 };
 
 function auditReach(report: Report, pages: DocsTree['pages']): void {
-    for (const [path, text] of Object.entries(pages).filter(([page]) => page.startsWith('docs/'))) {
+    for (const [path, text] of Object.entries(pages).filter(([page]) => page !== 'README.md')) {
         const reaching = linkedFrom(path, text).filter(
             (target) => target.startsWith('/') || climbsOut(path, target),
         );
@@ -154,18 +158,18 @@ export function auditDocs(tree: DocsTree): readonly DocsViolation[] {
         // invariant: what holds no code may be explained whole by its README, which then answers alone.
         if (tree.content) {
             auditReadme(report, tree);
-        } else {
-            // invariant: code with no `docs/` gets one violation for it: every other rule of the manual would restate the absence.
-            report(
-                'manual-present',
-                { path: 'docs/' },
-                {
-                    fix: 'copy the page templates of @jterrazz/documentation into docs/, starting with the map',
-                    found: 'docs/ is missing',
-                },
-            );
+
+            return violations;
         }
-        auditConstitution(report, tree);
+        // invariant: code with no `docs/` gets exactly one violation: every other rule would restate the absence.
+        report(
+            'manual-present',
+            { path: 'docs/' },
+            {
+                fix: 'copy the page templates of @jterrazz/documentation into docs/, starting with the map',
+                found: 'docs/ is missing',
+            },
+        );
 
         return violations;
     }
@@ -177,7 +181,6 @@ export function auditDocs(tree: DocsTree): readonly DocsViolation[] {
     auditBrief(report, tree);
     auditReach(report, tree.pages);
     auditReadme(report, tree);
-    auditConstitution(report, tree);
 
     return violations;
 }

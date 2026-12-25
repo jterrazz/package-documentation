@@ -1,6 +1,6 @@
 {
     "name": "@jterrazz/documentation",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Judges the documentation of a repository, shows its pages as GitHub does on a phone and a desk, and carries the standard they are written by.",
     "keywords": [
         "adr",

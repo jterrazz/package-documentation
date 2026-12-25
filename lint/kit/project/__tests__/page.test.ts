@@ -175,19 +175,11 @@ describe('page', () => {
     });
 
     test('isReaderPage and isReadThrough: read a whole path', () => {
-        // Given - paths that only hold one, then the root constitution and one in a folder
-        const paths = [
-            'README.md.bak',
-            'docs/guides/a.md.bak',
-            'home/docs/guides/a.md',
-            'CONSTITUTION.md',
-            'apps/web/CONSTITUTION.md',
-        ];
+        // Given - paths that only hold one
+        const paths = ['README.md.bak', 'docs/guides/a.md.bak', 'home/docs/guides/a.md'];
 
-        // Then - none is, but the root constitution, which is for readers and owes no `## Next`
+        // Then - none is
         expect(paths.map((path) => [isReaderPage(path), isReadThrough(path)])).toStrictEqual([
-            [false, false],
-            [true, false],
             [false, false],
             [true, false],
             [false, false],

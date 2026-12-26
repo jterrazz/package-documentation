@@ -8,7 +8,8 @@ const HTML_COMMENT = /<!--.*?-->/gsu;
 // invariant: a code span closes on a run of as many backticks as opened it, and never crosses a blank line.
 const CODE_SPAN = /(?<!`)(?<ticks>`+)(?!`)(?:(?!\n\s*\n).)+?(?<!`)\k<ticks>(?!`)/gsu;
 
-const FENCE = /^(?<indent>[ >]*(?:(?:[-*+]|\d+[.)])[ ]+)?[ ]*)(?<marks>`{3,}|~{3,})(?<info>.*)$/u;
+// invariant: each run of spaces belongs to the indent or to the list marker. A second match for the same spaces makes blanked rows quadratic.
+const FENCE = /^(?<indent>[ >]*(?:(?:[-*+]|\d+[.)])[ ]+)?)(?<marks>`{3,}|~{3,})(?<info>.*)$/u;
 
 export type Fence = {
     /** The language the opening line names, empty when it names none. */

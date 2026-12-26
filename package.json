@@ -59,10 +59,10 @@
         "yaml": "^2.9.1"
     },
     "devDependencies": {
-        "@jterrazz/test": "^19.4.0",
-        "@jterrazz/typescript": "^13.1.0",
+        "@jterrazz/test": "^19.5.0",
+        "@jterrazz/typescript": "^13.2.0",
         "@types/node": "^24.19.5",
-        "oxlint": "1.98.0",
+        "oxlint": "1.99.0",
         "playwright": "1.63.0",
         "vitest": "5.1.2"
     },

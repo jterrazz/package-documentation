@@ -12,6 +12,7 @@ const COPIED = [
     ['decision.md', 'docs/decisions/_template.md'],
     ['guide.md', 'docs/guides/develop.md'],
     ['guide.md', 'docs/guides/release.md'],
+    ['guide.md', 'docs/guides/test.md'],
     ['map.md', 'docs/README.md'],
     ['readme.md', 'README.md'],
     ['reference.md', 'docs/reference/settings.md'],

@@ -1,5 +1,7 @@
 description: names every kind of mistake, then holds them as recorded debt
-fixture: ./__fixtures__/broken/
+fixture:
+    - ../__fixtures__/holds/
+    - ./__fixtures__/broken/
 runs:
     - command: check
       exit: 1

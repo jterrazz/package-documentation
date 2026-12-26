@@ -1,5 +1,7 @@
 description: reads the settings of a repository, and no page that is neither documentation nor named there
-fixture: ./__fixtures__/public/
+fixture:
+    - ../__fixtures__/holds/
+    - ./__fixtures__/public/
 runs:
     - command: check
       exit: 1

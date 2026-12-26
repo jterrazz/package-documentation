@@ -26,7 +26,7 @@ import { heavyAsset, isAnimated, unusedAsset } from './docs.assets.js';
 import { airlessFences, flatSections, longBlocks } from './docs.blocks.js';
 import { checkNamed } from './docs.check.js';
 import { auditDocs } from './docs.js';
-import { citedPaths, isTestFile, ownAddresses, unreadLinks } from './docs.links.js';
+import { anchorsIn, citedPaths, isTestFile, ownAddresses, unreadLinks } from './docs.links.js';
 import type { Ground } from './docs.links.js';
 import { alternativeTexts, themes } from './docs.pictures.js';
 import { secretsOfTheHouse } from './docs.privacy.js';
@@ -50,7 +50,6 @@ const at = (path: string, { column, fix, found, line, name }: Judged): Finding =
     );
 
 function groundOf(root: string, pages: readonly Page[]): Ground {
-    const byPath = new Map(pages.map((page) => [page.path, page]));
     const targets = pages.flatMap(({ cited, links, path }) => [
         ...links.flatMap(({ target }) => {
             const local = localTarget(target)?.path ?? '';
@@ -66,7 +65,7 @@ function groundOf(root: string, pages: readonly Page[]): Ground {
     return {
         exists: (path) => existsSync(join(root, path)),
         isIgnored: (path) => ignored.has(path) || ignored.has(`${path}/`),
-        page: (path) => byPath.get(path) ?? null,
+        anchors: anchorsIn(pages),
     };
 }
 
@@ -113,7 +112,7 @@ function rulesOf(
         ending,
         unreadLinks(ground),
         citedPaths(ground),
-        namedPages(ground.exists, { name, page: ground.page }),
+        namedPages(ground.exists, { anchors: ground.anchors, name }),
         alternativeTexts,
         themes(ground.exists),
         mermaid,
@@ -130,6 +129,15 @@ function rulesOf(
 }
 
 type Text = readonly [path: string, text: string];
+
+/** Any text can point at an asset. Otherwise tests only contribute their Markdown anchor targets. */
+export function textsOf(root: string, paths: readonly string[]): Text[] {
+    const inputs = paths.some((path) => path.startsWith(ASSETS))
+        ? paths
+        : paths.filter((path) => path.endsWith('.md') || !isTestFile(path));
+
+    return inputs.map((path) => [path, readText(root, path) ?? '']);
+}
 
 function auditAddresses(root: string, texts: readonly Text[], ground: Ground): Finding[] {
     const repository = repositoryName(root);
@@ -208,7 +216,7 @@ export const docsPass: Pass = Object.freeze({
             });
         }
         // invariant: read once rumdl has written its repairs, so every line named is the line on disk.
-        const texts = paths.map((path): Text => [path, readText(root, path) ?? '']);
+        const texts = textsOf(root, paths);
 
         return {
             findings: [

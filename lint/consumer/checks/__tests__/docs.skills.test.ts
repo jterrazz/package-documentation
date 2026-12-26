@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { readPage } from '../../../kit/project/page.js';
+import { anchorsIn } from '../docs.links.js';
 import { frontmatter, namedPages, unlinkedReferences } from '../docs.skills.js';
 import { foundBy } from './docs.page.fixtures.js';
 
@@ -49,7 +50,7 @@ describe('docs.skills', () => {
     test('namedPages: an unscoped package gives the reader a repair for a lost heading', () => {
         // Given - the chapter ships but the section was renamed.
         const page = readPage('docs/guides/edit.md', '# Edit\n\n## Move a page');
-        const rule = namedPages(() => true, { name: 'handbook', page: () => page });
+        const rule = namedPages(() => true, { anchors: anchorsIn([page]), name: 'handbook' });
 
         // Then - the repair points to the chapter that still exists.
         expect(rule(readPage(SKILL, 'See `handbook/docs/guides/edit.md#rename`.'))).toStrictEqual([
@@ -69,8 +70,8 @@ describe('docs.skills', () => {
             '# Pack\n\n## First step\n\n<a id="more"></a>',
         );
         const rule = namedPages(() => false, {
+            anchors: anchorsIn([guide]),
             name: '@demo/pack',
-            page: (path) => (path === guide.path ? guide : null),
         });
         const text = [
             'Read `@demo/pack/docs/guides/pack.md#first-step` and `@demo/pack/docs/guides/pack.md#more`.',
@@ -90,7 +91,7 @@ describe('docs.skills', () => {
 
     test('namedPages: only the owning package judges a portable path in a skill', () => {
         // Given - an example, a foreign package and paths outside the manual.
-        const rule = namedPages(() => false, { name: '@demo/pack', page: () => null });
+        const rule = namedPages(() => false, { anchors: anchorsIn([]), name: '@demo/pack' });
         const own = '`@demo/pack/docs/guides/missing.md`';
         const text = [
             '~~~md',

@@ -2,8 +2,9 @@ import { posix } from 'node:path';
 import { parseDocument } from 'yaml';
 
 import type { Judged } from '../../kit/checker/judged.js';
-import { anchorsOfPage, positionAt } from '../../kit/project/page.js';
+import { positionAt } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
+import type { Ground } from './docs.links.js';
 
 const SKILL_ENTRY = /(?:^|\/)skills\/[^/]+\/SKILL\.md$/u;
 
@@ -70,7 +71,7 @@ const QUALIFIED = /`@?[\w.-]+(?:\/[\w.-]+)?`\s+`$/u;
 const PORTABLE =
     /`(?<owner>(?:@[\w.-]+\/)?[\w.-]+)\/(?<file>docs\/(?:README|(?:start|guides|concepts|reference)\/[a-z\d-]+)\.md)(?:#(?<anchor>[^`\s]+))?`/gu;
 
-type Manual = { name: string | undefined; page: (path: string) => null | Page };
+type Manual = { anchors: Ground['anchors']; name: string | undefined };
 
 const missing = (file: string, line: number): Judged => ({
     fix: 'name a page the package holds, or write the page',
@@ -101,11 +102,11 @@ export function namedPages(
             if (manual === undefined || owner !== manual.name || file === undefined) {
                 continue;
             }
-            const page = manual.page(file);
+            const anchors = manual.anchors(file);
             const { line } = positionAt(cited, index);
-            if (page === null) {
+            if (anchors === null) {
                 findings.push(missing(file, line));
-            } else if (anchor !== undefined && !anchorsOfPage(page).has(anchor)) {
+            } else if (anchor !== undefined && !anchors.has(anchor)) {
                 findings.push({
                     fix: 'copy the anchor from the heading it names, or link the page alone',
                     found: `#${anchor} names no heading of ${file}`,

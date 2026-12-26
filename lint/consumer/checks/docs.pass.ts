@@ -101,14 +101,18 @@ type Lesson = Parameters<typeof refusal>[0];
 
 const stopped = (lesson: Lesson): PassResult => ({ failed: true, lines: [refusal(lesson)] });
 
-function rulesOf({ isPublic, words }: ReadSettings, ground: Ground): PageRule[] {
+function rulesOf(
+    { isPublic, words }: ReadSettings,
+    ground: Ground,
+    name: string | undefined,
+): PageRule[] {
     return [
         frontmatter,
         opening,
         ending,
         unreadLinks(ground),
         citedPaths(ground),
-        namedPages(ground.exists),
+        namedPages(ground.exists, { anchors: ground.anchors, name }),
         alternativeTexts,
         themes(ground.exists),
         mermaid,
@@ -168,7 +172,7 @@ function auditTexts(
     const inScope = new Set(scope);
     const pages = known.filter(({ path }) => inScope.has(path));
     const ground = groundOf(root, known);
-    const rules = rulesOf(settings, ground);
+    const rules = rulesOf(settings, ground, readManifest(root)?.name);
     const isForgiven = (target: null | string): boolean =>
         target !== null && ground.isIgnored(target);
 

@@ -2,7 +2,9 @@ import { posix } from 'node:path';
 import { parseDocument } from 'yaml';
 
 import type { Judged } from '../../kit/checker/judged.js';
+import { positionAt } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
+import type { Ground } from './docs.links.js';
 
 const SKILL_ENTRY = /(?:^|\/)skills\/[^/]+\/SKILL\.md$/u;
 
@@ -64,25 +66,56 @@ const NAMED_PAGE = /(?<![\w/.-])docs\/(?:start|guides|concepts|reference)\/[a-z\
 // invariant: a page named by a code span qualified with another repository's name (`package-typescript` `docs/reference/x.md`) is that repository's to resolve.
 const QUALIFIED = /`@?[\w.-]+(?:\/[\w.-]+)?`\s+`$/u;
 
+// invariant: a package-qualified chapter is relative to that package's root after installation.
+// invariant: read only the collected pages, without resolving a package or following a path on disk.
+const PORTABLE =
+    /`(?<owner>(?:@[\w.-]+\/)?[\w.-]+)\/(?<file>docs\/(?:README|(?:start|guides|concepts|reference)\/[a-z\d-]+)\.md)(?:#(?<anchor>[^`\s]+))?`/gu;
+
+type Manual = { anchors: Ground['anchors']; name: string | undefined };
+
+const missing = (file: string, line: number): Judged => ({
+    fix: 'name a page the package holds, or write the page',
+    found: `the skill names ${file}, which the package does not hold`,
+    line,
+    name: 'page-reference-resolves',
+});
+
 /** The manual pages a skill names and its package does not hold. */
-export function namedPages(exists: (path: string) => boolean): (page: Page) => Judged[] {
+export function namedPages(
+    exists: (path: string) => boolean,
+    manual?: Manual,
+): (page: Page) => Judged[] {
     return ({ cited, path }) => {
         const root = SKILL_PAGE.exec(path)?.groups?.root;
+        if (root === undefined) {
+            return [];
+        }
+        const findings = [...cited.matchAll(NAMED_PAGE)]
+            .filter(
+                ({ 0: named, index }) =>
+                    !QUALIFIED.test(cited.slice(0, index)) && !exists(posix.join(root, named)),
+            )
+            .map(({ 0: named, index }) => missing(named, positionAt(cited, index).line));
 
-        return root === undefined
-            ? []
-            : [...cited.matchAll(NAMED_PAGE)]
-                  .filter(
-                      ({ 0: named, index }) =>
-                          !QUALIFIED.test(cited.slice(0, index)) &&
-                          !exists(posix.join(root, named)),
-                  )
-                  .map(({ 0: named, index }) => ({
-                      fix: 'name a page the package holds, or write the page',
-                      found: `the skill names ${named}, which the package does not hold`,
-                      line: cited.slice(0, index).split('\n').length,
-                      name: 'page-reference-resolves',
-                  }));
+        for (const { groups = {}, index } of cited.matchAll(PORTABLE)) {
+            const { owner, file, anchor } = groups;
+            if (manual === undefined || owner !== manual.name || file === undefined) {
+                continue;
+            }
+            const anchors = manual.anchors(file);
+            const { line } = positionAt(cited, index);
+            if (anchors === null) {
+                findings.push(missing(file, line));
+            } else if (anchor !== undefined && !anchors.has(anchor)) {
+                findings.push({
+                    fix: 'copy the anchor from the heading it names, or link the page alone',
+                    found: `#${anchor} names no heading of ${file}`,
+                    line,
+                    name: 'link-anchor-resolves',
+                });
+            }
+        }
+        return findings;
     };
 }
 

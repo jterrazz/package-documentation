@@ -46,6 +46,22 @@ describe('docs.skills', () => {
         ]);
     });
 
+    test('namedPages: an unscoped package gives the reader a repair for a lost heading', () => {
+        // Given - the chapter ships but the section was renamed.
+        const page = readPage('docs/guides/edit.md', '# Edit\n\n## Move a page');
+        const rule = namedPages(() => true, { name: 'handbook', page: () => page });
+
+        // Then - the repair points to the chapter that still exists.
+        expect(rule(readPage(SKILL, 'See `handbook/docs/guides/edit.md#rename`.'))).toStrictEqual([
+            {
+                fix: 'copy the anchor from the heading it names, or link the page alone',
+                found: '#rename names no heading of docs/guides/edit.md',
+                line: 1,
+                name: 'link-anchor-resolves',
+            },
+        ]);
+    });
+
     test('namedPages: a skill can still find the chapter and heading after installation', () => {
         // Given - the package owns one guide, with two headings and an HTML id.
         const guide = readPage(

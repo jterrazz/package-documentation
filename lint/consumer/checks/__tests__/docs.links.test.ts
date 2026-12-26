@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { readPage } from '../../../kit/project/page.js';
-import { citedPaths, isTestFile, ownAddresses, unreadLinks } from '../docs.links.js';
+import { anchorsIn, citedPaths, isTestFile, ownAddresses, unreadLinks } from '../docs.links.js';
 import type { Ground } from '../docs.links.js';
 import { fixesOf, foundBy } from './docs.page.fixtures.js';
 
@@ -20,10 +20,41 @@ const MAP = readPage('docs/README.md', '# Map\n\n## The parts\n');
 const GROUND: Ground = {
     exists: (path) => FILES.has(path),
     isIgnored: (path) => path === 'lint/built.ts' || path === 'docs/built.png',
-    page: (path) => (path === MAP.path ? MAP : null),
+    anchors: anchorsIn([MAP]),
 };
 
 describe('docs.links', () => {
+    test('ownAddresses: repeated targets build one index and only errors need coordinates', async () => {
+        // Given - two links to one heading, a line link and a missing heading
+        const page = await import('../../../kit/project/page.js');
+        using indexed = vi.spyOn(page, 'anchorsOfPage');
+        using positioned = vi.spyOn(page, 'positionAt');
+        const base = 'https://github.com/acme/a.b/blob/main/docs/README.md#';
+        const text = ['the-parts', 'the-parts', 'L5', 'absent']
+            .map((anchor) => base + anchor)
+            .join('\n');
+
+        // When - the addresses are checked in one pass
+        const findings = ownAddresses('acme/a.b', { ...GROUND, anchors: anchorsIn([MAP]) })(text);
+
+        // Then - repeated addresses cost a lookup and the missing heading keeps its exact place
+        expect(findings.map(({ column, line }) => [column, line])).toStrictEqual([[1, 4]]);
+        expect(indexed).toHaveBeenCalledOnce();
+        expect(positioned).toHaveBeenCalledOnce();
+    });
+
+    test('anchorsIn: a later pass sees a changed HTML id at the same path', () => {
+        // Given - the same page before and after an id changes
+        const indexed = (id: string) => anchorsIn([readPage(MAP.path, `<a id="${id}"></a>`)]);
+        const before = indexed('first');
+        const after = indexed('next');
+
+        // Then - each reading keeps its own names
+        expect(before(MAP.path)).toStrictEqual(new Set(['first']));
+        expect(after(MAP.path)).toStrictEqual(new Set(['next']));
+        expect(after('other.md')).toBeNull();
+    });
+
     test('unreadLinks: HTML links and pictures reach a file, and an anchor its heading', () => {
         // Given - tags that resolve, tags that do not, and a link by reference
         const page = [

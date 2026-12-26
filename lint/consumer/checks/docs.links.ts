@@ -11,21 +11,41 @@ export type Ground = {
     exists: (path: string) => boolean;
     /** Whether git ignores a path: a clone or a build another machine does not hold proves nothing. */
     isIgnored: (path: string) => boolean;
-    page: (path: string) => null | Page;
+    anchors: (path: string) => null | ReadonlySet<string>;
 };
+
+/** Build a target's anchor set on its first link and keep it for this reading of the manual. */
+export function anchorsIn(pages: readonly Page[]): Ground['anchors'] {
+    const byPath = new Map(pages.map((page) => [page.path, page]));
+    const index = new Map<string, ReadonlySet<string>>();
+
+    return (path) => {
+        const page = byPath.get(path);
+        if (page === undefined) {
+            return null;
+        }
+        let names = index.get(path);
+        if (names === undefined) {
+            names = anchorsOfPage(page);
+            index.set(path, names);
+        }
+
+        return names;
+    };
+}
 
 const OUTSIDE = /^\.\.(?:\/|$)/u;
 
 const LINE_ANCHOR = /^L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/u;
 
 /** Whether `anchor` names a place of the page at `path`; a file that is no page only knows its lines. */
-export function holdsAnchor({ page }: Ground, path: string, anchor: string): boolean {
+export function holdsAnchor({ anchors }: Ground, path: string, anchor: string): boolean {
     if (anchor === '' || LINE_ANCHOR.test(anchor)) {
         return true;
     }
-    const target = page(path);
+    const target = anchors(path);
 
-    return target === null || anchorsOfPage(target).has(anchor);
+    return target === null || target.has(anchor);
 }
 
 // outside: GitHub reads a link that opens on `/` from the root of the repository.
@@ -140,11 +160,11 @@ export function ownAddresses(repository: string, ground: Ground): (text: string)
                       return [];
                   }
                   const path = decodeURIComponent(groups.path ?? '').replaceAll(/^\/|[/.]+$/gu, '');
-                  const at = { ...positionAt(text, index), name: 'own-address-resolves' };
                   if (path !== '' && !ground.exists(path)) {
                       return [
                           {
-                              ...at,
+                              ...positionAt(text, index),
+                              name: 'own-address-resolves',
                               fix: 'correct the address, or link the page by its relative path',
                               found: `the address names ${path}, which this repository does not hold`,
                           },
@@ -156,7 +176,8 @@ export function ownAddresses(repository: string, ground: Ground): (text: string)
                       ? []
                       : [
                             {
-                                ...at,
+                                ...positionAt(text, index),
+                                name: 'own-address-resolves',
                                 fix: 'copy the anchor from the heading it names, or drop it',
                                 found: `#${anchor} names no heading of ${path}`,
                             },

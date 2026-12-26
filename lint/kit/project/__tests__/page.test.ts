@@ -110,7 +110,7 @@ describe('page', () => {
             '<!-- GENERATED:table -->',
             `| ${'x'.repeat(300_000)} |`,
             '<!-- /GENERATED:table -->',
-            '>  2)   ~~~ts',
+            '> 12)   ~~~ts',
             '> [code](hidden.md)',
             '>       ~~~',
             '[Next](next.md)',
@@ -121,6 +121,17 @@ describe('page', () => {
         expect([page.fences, page.links.map(({ offset }) => offset)]).toStrictEqual([
             [{ language: 'ts', line: 4, lines: ['> [code](hidden.md)'] }],
             [text.indexOf('[Next]')],
+        ]);
+    });
+
+    test('readPage: a carriage return inside the fence info leaves the following link visible', () => {
+        // Given - only the part before the carriage return looks like a fence opener
+        const page = readPage('a.md', '~~~ts\rtitle\n[Next](next.md)');
+
+        // Then - the whole line stays in the prose
+        expect([page.fences, page.links.map(({ target }) => target)]).toStrictEqual([
+            [],
+            ['next.md'],
         ]);
     });
 

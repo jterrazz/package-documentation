@@ -9,6 +9,7 @@ describe('member', () => {
         // When - the toolchain asks for its pass
         const result = await cli
             .fixture(directory('../__fixtures__/holds/'))
+            .fixture(directory('../__fixtures__/article/'))
             .exec('docs --member packages/a');
 
         // Then - it says where docs() goes

@@ -1,5 +1,7 @@
 description: names what is wrong inside a page, a picture and a skill
-fixture: ./__fixtures__/pages/
+fixture:
+    - ../__fixtures__/holds/
+    - ./__fixtures__/pages/
 runs:
     - command: check
       exit: 1

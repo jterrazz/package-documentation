@@ -1,5 +1,7 @@
 description: passes a repository of pages with no code and no package.json
-fixture: ../__fixtures__/holds/
+fixture:
+    - ../__fixtures__/holds/
+    - ../__fixtures__/article/
 runs:
     - command: check
       exit: 0

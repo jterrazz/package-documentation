@@ -104,6 +104,37 @@ describe('page', () => {
         ]);
     });
 
+    test('readPage: a wide generated row leaves the next quoted list fence and link in place', () => {
+        // Given - the generated row turns into one long line of spaces
+        const text = [
+            '<!-- GENERATED:table -->',
+            `| ${'x'.repeat(300_000)} |`,
+            '<!-- /GENERATED:table -->',
+            '> 12)   ~~~ts',
+            '> [code](hidden.md)',
+            '>       ~~~',
+            '[Next](next.md)',
+        ].join('\n');
+        const page = readPage('a.md', text);
+
+        // Then - only the link outside the fence is visible, at its original offset
+        expect([page.fences, page.links.map(({ offset }) => offset)]).toStrictEqual([
+            [{ language: 'ts', line: 4, lines: ['> [code](hidden.md)'] }],
+            [text.indexOf('[Next]')],
+        ]);
+    });
+
+    test('readPage: a carriage return inside the fence info leaves the following link visible', () => {
+        // Given - only the part before the carriage return looks like a fence opener
+        const page = readPage('a.md', '~~~ts\rtitle\n[Next](next.md)');
+
+        // Then - the whole line stays in the prose
+        expect([page.fences, page.links.map(({ target }) => target)]).toStrictEqual([
+            [],
+            ['next.md'],
+        ]);
+    });
+
     test('anchorsOfPage: the headings and the ids of HTML', () => {
         // Given - a heading, an id and a name
         const page = readPage('a.md', '# One\n\n<a id="two"></a> <p name=\'three\'>x</p>\n');

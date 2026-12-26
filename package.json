@@ -54,17 +54,17 @@
     },
     "dependencies": {
         "github-markdown-css": "5.9.0",
-        "marked": "^18.0.0",
-        "rumdl": "0.3.0",
+        "marked": "^18.4.1",
+        "rumdl": "0.4.4",
         "yaml": "^2.9.1"
     },
     "devDependencies": {
-        "@jterrazz/test": "^19.3.0",
-        "@jterrazz/typescript": "^13.0.0",
-        "@types/node": "^26.6.2",
+        "@jterrazz/test": "^19.4.0",
+        "@jterrazz/typescript": "^13.1.0",
+        "@types/node": "^24.19.5",
         "oxlint": "1.98.0",
         "playwright": "1.63.0",
-        "vitest": "5.0.5"
+        "vitest": "5.1.2"
     },
     "peerDependencies": {
         "@jterrazz/typescript": "^13.0.0",

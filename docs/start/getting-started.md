@@ -18,6 +18,14 @@ the first run is mostly red.
 A repository with no code may live with a good README alone. If it has a `docs/`, it
 owes the brief and the map, and not the three pages.
 
+If you also work with Codex, give both agents one brief. From the repository
+root, with a regular `CLAUDE.md` and no `AGENTS.md`, run `ln -s CLAUDE.md AGENTS.md`.
+Commit the relative link. If either name already links to the other, leave it
+in place. If both are files, reconcile their instructions before replacing
+either one. Check the link in a fresh checkout with `git ls-files -s AGENTS.md`
+and `readlink AGENTS.md`. For the link above, Git shows mode `120000` and
+the target is `CLAUDE.md`.
+
 There are two ways in:
 
 - **Little is written yet.** Copy the

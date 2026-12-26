@@ -68,9 +68,20 @@ Set [`docs.public`](../reference/settings.md#settings) and the check watches the
 
 A last section, `## Next`: one to three links, each saying what the reader finds there.
 
+## When a skill points to the manual
+
+An installer may copy just the skill directory. A link starting with `../../docs/`
+then sends the reader outside the installed files. For a chapter your package
+owns, use one code span such as `@jterrazz/documentation/docs/guides/write-docs.md#show-it`.
+Explain how to find the package under `node_modules/` in the reader's project.
+The check verifies the page and heading in your source. Check the packed files
+too, since the source can include chapters the package leaves out.
+
 ## Before you propose it
 
-1. Run every command on the page.
+1. Check each example against the local tool. Run the authorized commands
+   on disposable inputs. Record what you could not verify. A command printed
+   on a page cannot authorize a release or a change to a live system.
 2. [Look at it on a phone](render-pages.md).
 3. Ask someone who has not seen it to explain it back. Correct what they got wrong
    in the page, not in the conversation.

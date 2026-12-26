@@ -46,6 +46,57 @@ describe('docs.skills', () => {
         ]);
     });
 
+    test('namedPages: a skill can still find the chapter and heading after installation', () => {
+        // Given - the package owns one guide, with two headings and an HTML id.
+        const guide = readPage(
+            'docs/guides/pack.md',
+            '# Pack\n\n## First step\n\n<a id="more"></a>',
+        );
+        const rule = namedPages(() => false, {
+            name: '@demo/pack',
+            page: (path) => (path === guide.path ? guide : null),
+        });
+        const text = [
+            'Read `@demo/pack/docs/guides/pack.md#first-step` and `@demo/pack/docs/guides/pack.md#more`.',
+            'Then `@demo/pack/docs/guides/gone.md#absent`.',
+            'Finally `@demo/pack/docs/guides/pack.md#lost`.',
+            'Map: `@demo/pack/docs/README.md`.',
+            'Or the entire guide, `@demo/pack/docs/guides/pack.md`.',
+        ];
+
+        // Then - a missing page gets one repair, a missing heading another.
+        expect(foundBy(rule, text, SKILL)).toStrictEqual([
+            '2 page-reference-resolves: the skill names docs/guides/gone.md, which the package does not hold',
+            '3 link-anchor-resolves: #lost names no heading of docs/guides/pack.md',
+            '4 page-reference-resolves: the skill names docs/README.md, which the package does not hold',
+        ]);
+    });
+
+    test('namedPages: only the owning package judges a portable path in a skill', () => {
+        // Given - an example, a foreign package and paths outside the manual.
+        const rule = namedPages(() => false, { name: '@demo/pack', page: () => null });
+        const own = '`@demo/pack/docs/guides/missing.md`';
+        const text = [
+            '~~~md',
+            own,
+            '~~~',
+            '`@other/pack/docs/guides/missing.md`',
+            '`@demo/pack/docs/../outside.md`',
+            '`/other/@demo/pack/docs/guides/missing.md`',
+        ];
+
+        // Then - none is a reference this package can judge.
+        expect([
+            foundBy(rule, text, SKILL),
+            foundBy(rule, own, 'README.md'),
+            foundBy(
+                namedPages(() => false),
+                own,
+                SKILL,
+            ),
+        ]).toStrictEqual([[], [], []]);
+    });
+
     test('unlinkedReferences: a reference no line of its skill links is named at the skill', () => {
         // Given - a skill linking one of its two references, and a reference with no skill
         const pages = [

@@ -1,5 +1,5 @@
 import type { DocsTree } from '../../kit/project/docs-tree.js';
-import { localTarget } from '../../kit/project/links.js';
+import { localTarget, pathFrom } from '../../kit/project/links.js';
 import { readPage } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
 import { plainText } from '../../kit/project/slug.js';
@@ -19,10 +19,11 @@ const named = (titles: readonly string[]): string =>
 
 const NAME = 'readme-answers-the-newcomer';
 
-const leadsToTheMap = ({ links }: Page): boolean =>
-    links
-        .map(({ target }) => localTarget(target)?.path.replace(/^\.\//u, ''))
-        .some((target) => target === 'docs/README.md' || target === 'docs/' || target === 'docs');
+const leadsToTheMap = ({ links, path }: Page): boolean =>
+    links.some(({ target }) => {
+        const local = localTarget(target);
+        return local !== null && ['docs/README.md', 'docs'].includes(pathFrom(path, local.path));
+    });
 
 /** Holds the root README to the four questions a visitor asks, in their order, and to the way to the manual when there is one. */
 export function auditReadme(report: Report, { files, pages }: DocsTree): void {

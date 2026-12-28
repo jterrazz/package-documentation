@@ -1,8 +1,5 @@
-import { posix } from 'node:path';
-
 import type { Judged } from '../../kit/checker/judged.js';
-import { localTarget } from '../../kit/project/links.js';
-import type { Link } from '../../kit/project/links.js';
+import { decoded, localTarget, pathFrom } from '../../kit/project/links.js';
 import { anchorsOfPage, isDecisionRecord, positionAt } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
 
@@ -48,65 +45,39 @@ export function holdsAnchor({ anchors }: Ground, path: string, anchor: string): 
     return target === null || target.has(anchor);
 }
 
-// outside: GitHub reads a link that opens on `/` from the root of the repository.
-function pathFrom(from: string, target: string): string {
-    if (target === '') {
-        return from;
-    }
-    const folder = target.startsWith('/') ? '.' : posix.dirname(from);
-
-    return posix.join(folder, target).replace(/\/$/u, '');
-}
-
-function anchorFinding(page: Page, link: Link, ground: Ground): Judged[] {
-    const target = localTarget(link.target);
-    if (target === null) {
-        return [];
-    }
-    const path = pathFrom(page.path, target.path);
-    if (OUTSIDE.test(path) || holdsAnchor(ground, path, target.anchor)) {
-        return [];
-    }
-
-    return [
-        {
-            ...positionAt(page.prose, link.offset),
-            fix: 'copy the anchor from the heading it names, or link the page alone',
-            found: `#${target.anchor} names no heading of ${path}`,
-            name: 'link-anchor-resolves',
-        },
-    ];
-}
-
-function targetFinding(page: Page, link: Link, ground: Ground): Judged[] {
-    const target = localTarget(link.target);
-    if (target === null) {
-        return [];
-    }
-    const path = pathFrom(page.path, target.path);
-    if (OUTSIDE.test(path) || ground.exists(path) || ground.isIgnored(path)) {
-        return [];
-    }
-
-    return [
-        {
-            ...positionAt(page.prose, link.offset),
-            fix: 'correct the path, or remove the tag',
-            found: `${link.target} names no file of this repository`,
-            name: 'html-link-resolves',
-        },
-    ];
-}
-
 /** The links rumdl does not read: HTML tags, and the anchors of links written by reference. */
 export function unreadLinks(ground: Ground): (page: Page) => Judged[] {
     return (page) =>
         page.links.flatMap((link) => {
-            if (link.form === 'html') {
-                return [...targetFinding(page, link, ground), ...anchorFinding(page, link, ground)];
+            if (link.form !== 'html' && link.form !== 'reference') {
+                return [];
             }
-
-            return link.form === 'reference' ? anchorFinding(page, link, ground) : [];
+            const target = localTarget(link.target);
+            if (target === null) {
+                return [];
+            }
+            const path = pathFrom(page.path, target.path);
+            if (OUTSIDE.test(path)) {
+                return [];
+            }
+            const issues: Judged[] = [];
+            if (link.form === 'html' && !ground.exists(path) && !ground.isIgnored(path)) {
+                issues.push({
+                    ...positionAt(page.prose, link.offset),
+                    fix: 'correct the path, or remove the tag',
+                    found: `${link.target} names no file of this repository`,
+                    name: 'html-link-resolves',
+                });
+            }
+            if (!holdsAnchor(ground, path, target.anchor)) {
+                issues.push({
+                    ...positionAt(page.prose, link.offset),
+                    fix: 'copy the anchor from the heading it names, or link the page alone',
+                    found: `#${target.anchor} names no heading of ${path}`,
+                    name: 'link-anchor-resolves',
+                });
+            }
+            return issues;
         });
 }
 
@@ -147,7 +118,7 @@ export const isTestFile = (path: string): boolean =>
 export function ownAddresses(repository: string, ground: Ground): (text: string) => Judged[] {
     const escaped = repository.replaceAll('.', String.raw`\.`);
     const address = new RegExp(
-        `https://github\\.com/${escaped}/(?:blob|tree)/main(?<path>/[\\w./@%+-]*)?(?<query>\\?[\\w=&-]*)?(?:#(?<anchor>[\\p{L}\\p{N}_-]+))?(?<next>.?)`,
+        `https://github\\.com/${escaped}/(?:blob|tree)/main(?<path>/[\\w./@%+-]*)?(?<query>\\?[\\w=&-]*)?(?:#(?<anchor>[\\p{L}\\p{N}_%-]+))?(?<next>.?)`,
         'giu',
     );
 
@@ -159,7 +130,7 @@ export function ownAddresses(repository: string, ground: Ground): (text: string)
                   if (/[$<{*[]/u.test(groups.next ?? '')) {
                       return [];
                   }
-                  const path = decodeURIComponent(groups.path ?? '').replaceAll(/^\/|[/.]+$/gu, '');
+                  const path = decoded(groups.path ?? '').replaceAll(/^\/|[/.]+$/gu, '');
                   if (path !== '' && !ground.exists(path)) {
                       return [
                           {
@@ -170,7 +141,7 @@ export function ownAddresses(repository: string, ground: Ground): (text: string)
                           },
                       ];
                   }
-                  const anchor = groups.anchor ?? '';
+                  const anchor = decoded(groups.anchor ?? '');
 
                   return holdsAnchor(ground, path, anchor)
                       ? []

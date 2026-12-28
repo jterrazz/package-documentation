@@ -1,3 +1,5 @@
+import { posix } from 'node:path';
+
 export type LinkForm = 'autolink' | 'html' | 'markdown' | 'reference';
 
 export type Link = {
@@ -17,12 +19,33 @@ const DEFINITION = /^ {0,3}\[(?<label>[^\]^][^\]]*)\]:\s*<?(?<target>[^\s>]+)>?/
 
 const AUTOLINK = /<(?<target>https?:\/\/[^\s>]+)>/gu;
 
-const TAG = /<(?<name>a|img|source|video)\b(?<attributes>[^>]*)>/giu;
+// outside: a quoted HTML attribute may itself contain a greater-than sign.
+export const ATTRIBUTES = String.raw`(?:"[^"]*"|'[^']*'|[^<>"'])*`;
+
+const TAG = new RegExp(
+    String.raw`<(?<name>[a-z][\w:-]*)(?=[\s/>])(?<attributes>${ATTRIBUTES})>`,
+    'giu',
+);
+
+const ATTRIBUTE =
+    /\s(?<name>[^\s=/<>]+)\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^\s>"']+))/gu;
 
 function attribute(attributes: string, name: string): string | undefined {
-    const found = new RegExp(`\\b${name}\\s*=\\s*(?<mark>["'])(?<value>.*?)\\k<mark>`, 'isu');
+    for (const { groups } of attributes.matchAll(ATTRIBUTE)) {
+        if (groups?.name?.toLowerCase() === name) {
+            return groups.double ?? groups.single ?? groups.bare;
+        }
+    }
 
-    return found.exec(attributes)?.groups?.value;
+    return undefined;
+}
+
+export function htmlAnchors(prose: string): string[] {
+    return [...prose.matchAll(TAG)].flatMap(({ 0: text }) =>
+        [attribute(text, 'id'), attribute(text, 'name')].filter(
+            (value): value is string => value !== undefined && value !== '',
+        ),
+    );
 }
 
 // outside: `srcset` lists candidates apart by commas, each an address and an optional width or density.
@@ -64,6 +87,9 @@ function htmlLinks(text: string, cited: string): Link[] {
 
             return target === undefined ? [] : [{ ...at, image: false, label, target }];
         }
+        if (!['img', 'source', 'video'].includes(name)) {
+            return [];
+        }
         const label = name === 'img' ? (attribute(attributes, 'alt') ?? null) : '';
         const src = attribute(attributes, 'src');
         const targets = [
@@ -104,7 +130,7 @@ const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/)/iu;
 
 export type Target = { anchor: string; path: string };
 
-const decoded = (text: string): string => {
+export const decoded = (text: string): string => {
     try {
         return decodeURIComponent(text);
     } catch {
@@ -120,4 +146,24 @@ export function localTarget(target: string): null | Target {
     const [path = '', anchor = ''] = target.split('#', 2);
 
     return { anchor: decoded(anchor), path: decoded(path.split('?')[0] ?? '') };
+}
+
+export const climbsOut = (from: string, target: string): boolean => {
+    let depth = target.startsWith('/') ? 0 : from.split('/').length - 1;
+
+    return target.split('/').some((segment) => {
+        depth += segment === '..' ? -1 : Number(segment !== '' && segment !== '.');
+
+        return depth < 0;
+    });
+};
+
+// outside: GitHub reads a link that opens on `/` from the root of the repository.
+export function pathFrom(from: string, target: string): string {
+    if (target === '') {
+        return from;
+    }
+    const folder = target.startsWith('/') ? '.' : posix.dirname(from);
+
+    return posix.join(folder, target).replace(/\/$/u, '');
 }

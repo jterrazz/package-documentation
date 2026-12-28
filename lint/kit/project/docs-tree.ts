@@ -1,5 +1,8 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
+
+import { climbsOut, pathFrom } from './links.js';
+import { linkedFrom } from './page.js';
 
 /** What a repository's manual is, read once: every rule about its shape is a function of this value. */
 export type DocsTree = {
@@ -11,6 +14,8 @@ export type DocsTree = {
     readonly files: readonly string[];
     /** The text of the root `README.md` and of every Markdown page under `docs/`, by path. */
     readonly pages: Readonly<Record<string, string>>;
+    /** Repository-root links that resolve inside this checkout. */
+    readonly rooted?: readonly string[];
     /** What asks the manual for its release guide. */
     readonly ships: {
         /** A `Dockerfile` at the root or at a workspace member's. */
@@ -75,6 +80,15 @@ export type Declared = {
     readonly publishable: boolean;
 };
 
+function heldAt(root: string, path: string): boolean {
+    try {
+        const rest = relative(realpathSync(root), realpathSync(join(root, path)));
+        return !isAbsolute(rest) && rest.split(sep)[0] !== '..';
+    } catch {
+        return false;
+    }
+}
+
 /** Reads the manual of the repository at `root`. */
 export function readDocsTree(
     root: string,
@@ -87,6 +101,12 @@ export function readDocsTree(
 
         return text === null ? [] : [[path, text] as const];
     });
+    const candidates = pages.flatMap(([path, text]) =>
+        linkedFrom(path, text)
+            .filter((target) => target.startsWith('/') && !climbsOut(path, target))
+            .map((target) => pathFrom(path, target)),
+    );
+    const rooted = [...new Set(candidates)].filter((path) => heldAt(root, path));
     const agents = realOf(join(root, 'AGENTS.md'));
     const shipping = [root, ...members.map((member) => join(root, member))];
 
@@ -95,6 +115,7 @@ export function readDocsTree(
         content,
         files,
         pages: Object.fromEntries(pages),
+        rooted,
         secondBrief: agents !== null && agents !== realOf(join(root, 'CLAUDE.md')),
         ships: {
             dockerfile: shipping.some((folder) => holdsDockerfile(folder)),

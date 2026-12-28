@@ -87,6 +87,50 @@ describe('docs.links', () => {
         ]).toStrictEqual([['1 path-resolves: `lint/gone.ts` names nothing on disk'], []]);
     });
 
+    test('ownAddresses tolerates literal percent signs and reads escaped fragments in full', () => {
+        // Given - a literal percent in a tracked file name, an escaped heading and a later missing file
+        const check = ownAddresses('acme/a.b', {
+            ...GROUND,
+            exists: (path) => FILES.has(path) || path === 'docs/100%.md',
+            anchors: anchorsIn([readPage('docs/100%.md', '# Café')]),
+        });
+        const base = 'https://github.com/acme/a.b/blob/main/docs/';
+        const links = ['100%.md#caf%C3%A9', '100%25.md#caf%C3%A8', 'missing.md'];
+
+        // Then - only the wrong heading and the missing file fail
+        expect(
+            check(links.map((link) => `${base}${link}`).join('\n')).map(({ line, found }) => [
+                line,
+                found,
+            ]),
+        ).toStrictEqual([
+            [2, '#cafè names no heading of docs/100%.md'],
+            [3, 'the address names docs/missing.md, which this repository does not hold'],
+        ]);
+    });
+
+    test('unreadLinks keeps independent file and heading errors at the same target', () => {
+        // Given - the indexed page is known while its file no longer exists
+        const check = unreadLinks({ ...GROUND, exists: () => false });
+
+        expect(fixesOf(check, '<a href="/docs/README.md#absent">x</a>')).toStrictEqual([
+            'correct the path, or remove the tag',
+            'copy the anchor from the heading it names, or link the page alone',
+        ]);
+        // Then - the reference only checks the heading, while HTML checks both
+        expect(
+            foundBy(check, [
+                '<a href="/docs/README.md#absent">x</a>',
+                '',
+                '[ref]: /docs/README.md#absent',
+            ]),
+        ).toStrictEqual([
+            '1 html-link-resolves: /docs/README.md#absent names no file of this repository',
+            '1 link-anchor-resolves: #absent names no heading of docs/README.md',
+            '3 link-anchor-resolves: #absent names no heading of docs/README.md',
+        ]);
+    });
+
     test('ownAddresses: an address of this repository names a file and a heading of today', () => {
         // Given - addresses of this repository, of another one, of a tag, and one a program builds
         const own = 'https://github.com/acme/a.b';

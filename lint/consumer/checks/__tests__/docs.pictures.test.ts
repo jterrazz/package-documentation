@@ -71,6 +71,61 @@ describe('docs.pictures', () => {
         ]);
     });
 
+    test('themes resolves root-relative twins from a nested README', () => {
+        // Given - both files live in the root asset folder
+        const saved = new Set(['docs/_assets/hero-dark.webp', 'docs/_assets/hero-light.webp']);
+        const rule = themes((path) => saved.has(path));
+        const picture =
+            '<picture><source srcset="/docs/_assets/hero-dark.webp"><img src="/docs/_assets/hero-light.webp" alt="x"></picture>';
+
+        // Then - no member prefix is added to either twin
+        expect(foundBy(rule, picture, 'apps/web/README.md')).toStrictEqual([]);
+        expect(fixesOf(rule, '![map](/docs/_assets/map-dark.png)')).toStrictEqual([
+            'save map-light.png beside it',
+        ]);
+    });
+
+    test('themes compares decoded local targets in a single picture', () => {
+        // Given - an encoded pair, then lookalikes in text, another folder and another site
+        const rule = themes(() => true);
+        const page = [
+            '<picture><source srcset="../assets/hero%20A-dark.webp 2x"><img src="../assets/hero%20A-light.webp?x"></picture>',
+            '<picture><img src="a-light.webp" alt="a-dark.webp"></picture>',
+            '<picture><source srcset="other/b-dark.webp"><img src="b-light.webp"></picture>',
+            '<picture><source srcset="https://example.test/c-dark.webp"><img src="c-light.webp"></picture>',
+            '<picture><a href="d-dark.webp">dark</a><img src="d-light.webp"></picture>',
+            '<picture>![demo](e-dark.webp)<img src="e-light.webp"></picture>',
+        ];
+
+        // Then - only the first pair shares a local path and two HTML image sources
+        expect(foundBy(rule, page)).toStrictEqual([
+            '2 picture-follows-the-theme: a-light.webp is shown without a-dark.webp',
+            '3 picture-follows-the-theme: b-dark.webp is shown without b-light.webp',
+            '3 picture-follows-the-theme: b-light.webp is shown without b-dark.webp',
+            '4 picture-follows-the-theme: c-light.webp is shown without c-dark.webp',
+            '5 picture-follows-the-theme: d-light.webp is shown without d-dark.webp',
+            '6 picture-follows-the-theme: e-dark.webp is shown without e-light.webp',
+            '6 picture-follows-the-theme: e-light.webp is shown without e-dark.webp',
+        ]);
+    });
+
+    test('themes accepts unquoted sources and media queries containing an angle bracket', () => {
+        // Given - two valid source elements and a third with only a lazy-loading hint
+        const page = [
+            '<picture><source srcset=a-dark.webp><img src=a-light.webp></picture>',
+            '<picture><source media="(width > 20em)" SRCSET="b-dark.webp"><img src="b-light.webp"></picture>',
+            '<picture><source data-srcset="c-dark.webp"><img src="c-light.webp"></picture>',
+        ];
+
+        // Then - only the third picture lacks a dark source
+        expect(
+            foundBy(
+                themes(() => true),
+                page,
+            ),
+        ).toStrictEqual(['3 picture-follows-the-theme: c-light.webp is shown without c-dark.webp']);
+    });
+
     test('themes: reads each `<picture>` apart, and no link', () => {
         // Given - the dark one in another block than the light one, and a link to a light one
         const rule = themes(() => true);

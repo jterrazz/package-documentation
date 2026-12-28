@@ -6,7 +6,7 @@ const GENERATED_REGION = /<!-- GENERATED:(?<name>\S+)[^>]*-->.*?<!-- \/GENERATED
 const HTML_COMMENT = /<!--.*?-->/gsu;
 
 // invariant: a code span closes on a run of as many backticks as opened it, and never crosses a blank line.
-const CODE_SPAN = /(?<!`)(?<ticks>`+)(?!`)(?:(?!\n\s*\n).)+?(?<!`)\k<ticks>(?!`)/gsu;
+export const CODE_SPAN = /(?<!`)(?<ticks>`+)(?!`)(?:(?!\n\s*\n).)+?(?<!`)\k<ticks>(?!`)/gsu;
 
 // invariant: each run of spaces belongs to the indent or to the list marker. A second match for the same spaces makes blanked rows quadratic.
 const FENCE = /^(?<indent>[ >]*(?:(?:[-*+]|\d+[.)])[ ]+)?)(?<marks>`{3,}|~{3,})(?<info>.*)$/u;
@@ -27,7 +27,11 @@ export type Masked = {
     prose: string;
 };
 
-const blanked = (text: string): string => text.replaceAll(/[^\n]/gu, ' ');
+const blanked = (text: string): string =>
+    text
+        .split('\n')
+        .map((line) => ' '.repeat(line.length))
+        .join('\n');
 
 type Opened = { fence: Fence; marks: string };
 
@@ -66,9 +70,38 @@ function withoutFences(text: string): { fences: Fence[]; text: string } {
     return { fences, text: kept.join('\n') };
 }
 
+// invariant: an indented example may start after the marker or a blank line.
+// An indented child immediately inside a picture or paragraph stays visible.
+function withoutIndentedCode(region: string): string {
+    const [opening, ...lines] = region.split('\n');
+    let allowsCode = true;
+    const indents: number[] = [];
+    const visible = lines.map((line) => {
+        const blank = line.trim() === '';
+        if (!blank) {
+            indents.length =
+                indents.findLastIndex((width) => line.startsWith(' '.repeat(width))) + 1;
+        }
+        const indent = indents.at(-1) ?? 0;
+        const body = line.slice(indent);
+        const example = allowsCode && /^(?: {4}| {0,3}\t)/u.test(body);
+        allowsCode = example || blank || /^ {0,3}#{1,6}(?:\s|$)/u.test(body);
+        const marker = /^ {0,3}(?:[-+*]|\d+[.)]) +/u.exec(body);
+        if (marker) {
+            indents.push(indent + marker[0].length);
+        }
+        return example ? blanked(line) : line;
+    });
+    return [opening, ...visible].join('\n');
+}
+
 /** A page with its frontmatter, its generated regions, its comments and its code turned to spaces. */
-export function masked(text: string): Masked {
-    const written = text.replace(FRONTMATTER, blanked).replaceAll(GENERATED_REGION, blanked);
+export function masked(text: string, keepGenerated = false): Masked {
+    const body = text.replace(FRONTMATTER, blanked);
+    const written = body.replaceAll(
+        GENERATED_REGION,
+        keepGenerated ? withoutIndentedCode : blanked,
+    );
     const { fences, text: unfenced } = withoutFences(written);
     const cited = unfenced.replaceAll(HTML_COMMENT, blanked);
 

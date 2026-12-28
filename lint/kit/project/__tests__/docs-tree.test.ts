@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import { readDocsTree } from '../docs-tree.js';
@@ -18,6 +18,27 @@ function repository(files: Readonly<Record<string, string>>): string {
 }
 
 describe('docs-tree', () => {
+    test('readDocsTree: keeps local destinations outside the manual that a page actually names', () => {
+        // Given - an encoded name, a directory and an unrelated file in the same repository
+        const root = repository({
+            'docs/guides/test.md':
+                '[A](/LICENSE) [B](/src/) [C](/src/one%20file.ts#topic) [D](/etc/x.md) [E](/alias) [F](/../src/)',
+            LICENSE: 'terms',
+            'src/one file.ts': 'run()',
+            'other.txt': 'other',
+        });
+        symlinkSync(join(root, '..'), join(root, 'alias'));
+        writeFileSync(
+            join(root, 'docs', 'other.md'),
+            `[local](../other.txt) [return](/../${basename(root)}/other.txt)`,
+        );
+
+        // Then - an alias for the parent cannot turn it into a file of this repository
+        expect(readDocsTree(root, CODE)).toMatchObject({
+            rooted: ['LICENSE', 'src', 'src/one file.ts'],
+        });
+    });
+
     test('readDocsTree: reads the manual, its pages and the README, and what the settings declare', () => {
         // Given - a manual with a picture, a page out of it, and a brief
         const root = repository({
@@ -46,6 +67,7 @@ describe('docs-tree', () => {
                 'docs/README.md': 'map',
                 'docs/guides/test.md': 'guide',
             },
+            rooted: [],
             secondBrief: false,
             ships: { dockerfile: false, infrastructure: false, publishable: true },
         });
@@ -59,6 +81,7 @@ describe('docs-tree', () => {
             content: false,
             files: [],
             pages: {},
+            rooted: [],
             secondBrief: false,
             ships: { dockerfile: false, infrastructure: false, publishable: false },
         });

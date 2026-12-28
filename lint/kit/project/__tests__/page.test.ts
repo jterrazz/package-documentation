@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import {
     anchorsOfPage,
@@ -135,12 +135,168 @@ describe('page', () => {
         ]);
     });
 
-    test('anchorsOfPage: the headings and the ids of HTML', () => {
+    test('indented code in a generated section creates no destination', () => {
+        // Given - the same tag in a code block and in actual markup
+        const page = readPage(
+            'a.md',
+            [
+                '<!-- GENERATED:rules -->',
+                '',
+                '## Index',
+                '    <h2>Map</h2>',
+                '    <a id="sample"></a>',
+                '<a id="after"></a>',
+                '',
+                '<picture>',
+                '    <img id="icon" src="test.png">',
+                '</picture>',
+                '',
+                '<!-- /GENERATED:rules -->',
+                '',
+                '## Map',
+            ].join('\n'),
+        );
+
+        // Then - no invisible heading takes the unsuffixed address
+        expect([...anchorsOfPage(page)]).toStrictEqual(['index', 'map', 'after', 'icon']);
+    });
+
+    test('only blank lines interrupt an open code span', () => {
+        // Given - two broken spans across empty lines and a multi-line example
+        const tests = ['', '   ', 'one'].map((gap) => [
+            ...anchorsOfPage(readPage('a.md', `\`start\n${gap}\n<a id="visible"></a>\``)),
+        ]);
+
+        // Then - links are hidden only within the example
+        expect(tests).toStrictEqual([['visible'], ['visible'], []]);
+    });
+
+    test('a code span containing an emoji leaves the following link in place', () => {
+        // Given - the emoji occupies two UTF-16 code units
+        const text = '`🧩` [here](next.md)';
+        const page = readPage('a.md', text);
+
+        // Then - the label and offset still refer to the original page
+        expect(page.prose).toHaveLength(text.length);
+        expect(page.links).toMatchObject([{ label: 'here', offset: text.indexOf('[') }]);
+    });
+
+    test('generated content contributes real anchors without becoming authored prose', () => {
+        // Given - a generated heading before a repeated heading, an id and two hidden examples
+        const page = readPage(
+            'a.md',
+            [
+                '<!-- GENERATED:rules -->',
+                '# Map',
+                '<a id="manual-present"></a>',
+                '`<a id="sample"></a>`',
+                '<!-- <a id="draft"></a> -->',
+                '<!-- /GENERATED:rules -->',
+                '# Map',
+            ].join('\n'),
+        );
+
+        // Then - GitHub numbers both headings, while writing rules see just the last one
+        expect([...anchorsOfPage(page)]).toStrictEqual(['map', 'map-1', 'manual-present']);
+        expect(page.headings).toHaveLength(1);
+        expect(page.prose).not.toContain('manual-present');
+    });
+
+    test('inline HTML examples in generated tables do not create or renumber headings', () => {
+        // Given - complete and partial examples precede two visible headings
+        const page = readPage(
+            'a.md',
+            [
+                '<!-- GENERATED:rules -->',
+                '| Example |',
+                '| --- |',
+                '| `<h2>Ghost</h2>` |',
+                '| `<h2>` |',
+                '<!-- /GENERATED:rules -->',
+                '## Ghost',
+                '<h2>Read <em>the</em> `API`</h2>',
+            ].join('\n'),
+        );
+
+        // Then - only the visible headings contribute anchors
+        expect([...anchorsOfPage(page)]).toStrictEqual(['ghost', 'read-the-api']);
+    });
+
+    test('readPage leaves inline HTML heading examples in prose', () => {
+        // Given - the only open tag is inside a code span
+        const page = readPage('a.md', 'See `<h3>Example</h3>`.');
+
+        // Then - the example cannot create a section
+        expect(page.headings).toStrictEqual([]);
+    });
+
+    test('literal tags in code spans belong to the anchor text', () => {
+        // Given - the same service name under three spellings
+        const page = readPage(
+            'a.md',
+            [
+                '## `docker/<service>/init.sql`',
+                '## ``docker/<service>/init.sql``',
+                '## docker/<em>service</em>/init.sql',
+                '## `[x](y)` `_key_`',
+                '## [go `to`](target) _again_',
+            ].join('\n\n'),
+        );
+
+        // Then - the first three count as the same title and only real markup disappears
+        expect([...anchorsOfPage(page)]).toStrictEqual([
+            'dockerserviceinitsql',
+            'dockerserviceinitsql-1',
+            'dockerserviceinitsql-2',
+            'xy-_key_',
+            'go-to-again',
+        ]);
+    });
+
+    test('inline markup leaves the same anchor in Markdown and HTML headings', () => {
+        // Given - inline tags with comparisons inside quoted attributes
+        const title = `<em title='4 > 3'>About</em> <span title="3 > 2">us</span>`;
+        const page = readPage('a.md', `# ${title}\n\n<h2>${title}</h2>`);
+
+        // Then - only the words count when numbering equal titles
+        expect([...anchorsOfPage(page)]).toStrictEqual(['about-us', 'about-us-1']);
+    });
+
+    test('only actual HTML attributes can make generated destinations', () => {
+        // Given - generated markup contains an example beside real and lookalike anchors
+        const page = readPage(
+            'a.md',
+            [
+                '<!-- GENERATED:rules -->',
+                '<span data-id="ghost" data-name="ghost-two"></span>',
+                `<a title='id="quoted"'></a>`,
+                '<h3 title="4 > 3" id=direct>About</h3>',
+                '<a NAME="legacy" id="alias"></a>',
+                '<span id="ok" id="ignored"></span>',
+                '<!-- /GENERATED:rules -->',
+            ].join('\n'),
+        );
+
+        // Then - first attributes win on duplicates and no example creates an anchor
+        expect([...anchorsOfPage(page)]).toStrictEqual([
+            'about',
+            'direct',
+            'alias',
+            'legacy',
+            'ok',
+        ]);
+    });
+
+    test('anchorsOfPage reuses the parsed headings and HTML on ordinary pages', async () => {
         // Given - a heading, an id and a name
         const page = readPage('a.md', '# One\n\n<a id="two"></a> <p name=\'three\'>x</p>\n');
 
+        const source = await import('../masked.js');
+        using remasked = vi.spyOn(source, 'masked');
+
         // Then - the three may follow a `#`
         expect([...anchorsOfPage(page)]).toStrictEqual(['one', 'two', 'three']);
+        expect(remasked).not.toHaveBeenCalled();
     });
 
     test('positionAt: the line and the column of an offset, from 1', () => {

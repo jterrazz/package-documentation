@@ -103,12 +103,13 @@ describe('docs.rumdl', () => {
         // Given - a dead link, and a warning about something else
         const targets = [
             warning('MD057', "Relative link '../x.md' does not exist"),
+            warning('MD057', "Relative link '/docs/x.md' does not exist"),
             warning('MD057', 'Something else'),
             warning('MD051', "Relative link 'x.md'"),
         ].map((one) => targetOf(one));
 
-        // Then - only the first names one
-        expect(targets).toStrictEqual(['docs/x.md', null, null]);
+        // Then - both locations name the same file
+        expect(targets).toStrictEqual(['docs/x.md', 'docs/x.md', null, null]);
     });
 
     test('rumdl: finds each fault a reader sees', () => {

@@ -1,8 +1,15 @@
-const TAG = /<[^>]+>/gu;
+import { ATTRIBUTES } from './links.js';
+import { CODE_SPAN } from './masked.js';
 
-const LINK = /!?\[(?<label>[^\]]*)\](?:\([^)]*\)|\[[^\]]*\])/gu;
+// invariant: a literal tag or Markdown inside a code span still contributes to the anchor.
+const outsideCode = (pattern: string) =>
+    new RegExp(`(?<code>${CODE_SPAN.source})|${pattern}`, 'gsu');
 
-const EMPHASIS = /(?<![\p{L}\p{N}_])_(?<inner>[^_]+)_(?![\p{L}\p{N}_])/gu;
+const TAG = outsideCode(`<(?=[^>])${ATTRIBUTES}>`);
+
+const LINK = outsideCode(String.raw`!?\[(?<label>[^\]]*)\](?:\([^)]*\)|\[[^\]]*\])`);
+
+const EMPHASIS = outsideCode(String.raw`(?<![\p{L}\p{N}_])_(?<inner>[^_]+)_(?![\p{L}\p{N}_])`);
 
 // outside: what GitHub keeps of a heading in its anchor: letters, digits, marks, the underscore, the hyphen and the space it turns to a hyphen.
 const DROPPED = /[^\p{L}\p{N}\p{M}\p{Pc}\- ]/gu;
@@ -10,9 +17,9 @@ const DROPPED = /[^\p{L}\p{N}\p{M}\p{Pc}\- ]/gu;
 /** The words of a heading or a link, its Markdown and its tags removed. */
 export const plainText = (written: string): string =>
     written
-        .replaceAll(LINK, '$<label>')
-        .replaceAll(TAG, '')
-        .replaceAll(EMPHASIS, '$<inner>')
+        .replaceAll(LINK, '$<code>$<label>')
+        .replaceAll(TAG, '$<code>')
+        .replaceAll(EMPHASIS, '$<code>$<inner>')
         .trim();
 
 /** Names each heading of one page as GitHub does, a repeated one numbered from `-1`. */

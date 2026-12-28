@@ -1,7 +1,6 @@
 import { Marked } from 'marked';
 import type { Tokens } from 'marked';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 import { slugger } from '../../../lint/kit/project/slug.js';
@@ -38,10 +37,7 @@ export function bodyOf(markdown: string): string {
 }
 
 const stylesheet = (): string =>
-    readFileSync(
-        createRequire(import.meta.url).resolve('github-markdown-css/github-markdown.css'),
-        'utf8',
-    );
+    readFileSync(new URL(import.meta.resolve('github-markdown-css/github-markdown.css')), 'utf8');
 
 /** A whole document that shows a page, its relative pictures read from `folder`. */
 export const documentOf = (markdown: string, folder: string): string =>

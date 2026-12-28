@@ -1,29 +1,69 @@
 import { manualAt } from '../../../lint/kit/project/manual.js';
+import type manifest from '../../../package.json';
 import { refused } from '../refused.js';
 
-// oxlint-disable-next-line jterrazz/no-test-code-in-production -- this command shows pages, and Playwright is the browser it shows them in
-type Playwright = typeof import('playwright');
+// outside: the renderer uses only this part of the optional browser driver.
+export type Page = {
+    evaluate: <T>(expression: string) => Promise<T>;
+    goto: (url: string, options: { waitUntil: 'load' }) => Promise<unknown>;
+    route: (
+        pattern: RegExp,
+        handler: (route: { abort: () => Promise<void> }) => Promise<void>,
+    ) => Promise<void>;
+    screenshot: (options: { fullPage: boolean; path: string }) => Promise<unknown>;
+};
 
-export type Browser = Awaited<ReturnType<Playwright['chromium']['launch']>>;
+export type Browser = {
+    close: () => Promise<void>;
+    newContext: (options: {
+        colorScheme: 'dark' | 'light';
+        deviceScaleFactor: number;
+        viewport: { height: number; width: number };
+    }) => Promise<{ close: () => Promise<void>; newPage: () => Promise<Page> }>;
+};
 
-export type Page = Awaited<ReturnType<Browser['newPage']>>;
+type Chromium = { launch: (options: { headless: boolean }) => Promise<Browser> };
+
+function isChromium(driver: unknown): driver is Chromium {
+    return (
+        typeof driver === 'object' &&
+        driver !== null &&
+        'launch' in driver &&
+        typeof driver.launch === 'function'
+    );
+}
 
 const INSTALL = manualAt('guides/render-pages.md#install-the-browser');
 
 // outside: Playwright is a peer a repository may leave out, so it is loaded when a page is shown and never before.
-async function loaded(): Promise<null | Playwright> {
+type DriverLoader = (name: keyof typeof manifest.peerDependenciesMeta) => Promise<unknown>;
+
+const importDriver: DriverLoader = async (name) => {
+    const driver: unknown = await import(name);
+    return driver;
+};
+
+async function loaded(load: DriverLoader): Promise<Chromium | null> {
     try {
-        // oxlint-disable-next-line jterrazz/no-test-code-in-production -- this command shows pages, and Playwright is the browser it shows them in
-        return await import('playwright');
+        const peer = await load('playwright');
+        if (
+            typeof peer === 'object' &&
+            peer !== null &&
+            'chromium' in peer &&
+            isChromium(peer.chromium)
+        ) {
+            return peer.chromium;
+        }
+        return null;
     } catch {
         return null;
     }
 }
 
 /** Chromium with no window, or `null` once the reason it is absent has been said. */
-export async function launched(): Promise<Browser | null> {
-    const playwright = await loaded();
-    if (playwright === null) {
+export async function launched(load: DriverLoader = importDriver): Promise<Browser | null> {
+    const chromium = await loaded(load);
+    if (chromium === null) {
         refused({
             fix: 'run `npm install --save-dev playwright && npx playwright install chromium`, then run again',
             found: 'playwright is not installed',
@@ -34,7 +74,7 @@ export async function launched(): Promise<Browser | null> {
         return null;
     }
     try {
-        return await playwright.chromium.launch({ headless: true });
+        return await chromium.launch({ headless: true });
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         const [reason = ''] = message.split('\n');

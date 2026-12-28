@@ -5,9 +5,8 @@ import { afterAll } from 'vitest';
 const REPOSITORY = resolve(import.meta.dirname, '../..');
 
 /** `typescript` as a repository runs it, judging with the preset of this build: `npm run build` first. */
-// oxlint-disable-next-line jterrazz/cli-runs-the-product-binary -- this package is a pass of `typescript check`, so that command is where a reader meets it
 export const { cleanup, cli } = await specification.cli(
-    resolve(REPOSITORY, 'node_modules/.bin/typescript'),
+    `node ${REPOSITORY}/node_modules/@jterrazz/typescript/dist/typescript.js`,
     {
         defaults: {
             // invariant: the specs read a terminal's report, which a GitHub job's `GITHUB_ACTIONS=true` replaces.

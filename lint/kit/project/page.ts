@@ -1,6 +1,6 @@
 import { headingsOf } from './headings.js';
 import type { Heading } from './headings.js';
-import { linksOf } from './links.js';
+import { htmlAnchors, linksOf, localTarget } from './links.js';
 import type { Link } from './links.js';
 import { masked } from './masked.js';
 import type { Masked } from './masked.js';
@@ -13,29 +13,32 @@ export type Page = Masked & {
     text: string;
 };
 
-const ANCHOR = /\b(?:id|name)\s*=\s*(?:"(?<double>[^"]+)"|'(?<single>[^']+)')/giu;
-
-const TAG = /<[a-z][^>]*>/giu;
-
 export function readPage(path: string, text: string): Page {
     const parts = masked(text);
 
     return {
         ...parts,
-        headings: headingsOf(parts.cited),
+        headings: headingsOf(parts),
         links: linksOf(parts.prose, parts.cited),
         path,
         text,
     };
 }
 
-/** Every name a link may put after `#` on this page: its headings, as GitHub writes them, and the ids of its HTML. */
-export function anchorsOfPage(page: Pick<Page, 'headings' | 'prose'>): Set<string> {
-    const ids = [...page.prose.matchAll(TAG)].flatMap(([tag]) =>
-        [...tag.matchAll(ANCHOR)].map(({ groups }) => groups?.double ?? groups?.single ?? ''),
-    );
+export const linkedFrom = (path: string, text: string): string[] =>
+    readPage(path, text)
+        .links.map(({ target }) => localTarget(target))
+        .filter((local) => local !== null)
+        .map((local) => local.path.replace(/^\.\//u, ''));
 
-    return new Set([...page.headings.map(({ slug }) => slug), ...ids]);
+/** Every name a link may put after `#` on this page: its headings, as GitHub writes them, and the ids of its HTML. */
+export function anchorsOfPage(page: Pick<Page, 'headings' | 'prose' | 'text'>): Set<string> {
+    // invariant: generated sections still contribute link destinations and number later headings.
+    const all = page.text.includes('<!-- GENERATED:') ? masked(page.text, true) : null;
+    const headings = all === null ? page.headings : headingsOf(all);
+    const ids = htmlAnchors((all ?? page).prose);
+
+    return new Set([...headings.map(({ slug }) => slug), ...ids]);
 }
 
 export type Position = { column: number; line: number };

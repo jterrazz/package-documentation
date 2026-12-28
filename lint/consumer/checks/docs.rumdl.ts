@@ -1,9 +1,10 @@
 import type { Finding } from '@jterrazz/typescript/rules';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { dirname, join, posix } from 'node:path';
+import { dirname, join } from 'node:path';
 import process from 'node:process';
 
+import { pathFrom } from '../../kit/project/links.js';
 import { checkNamed } from './docs.check.js';
 
 export type Warning = {
@@ -45,7 +46,7 @@ const LINK_TARGET = /^Relative link '(?<target>[^']+)'/u;
 export function targetOf({ file, message, rule }: Warning): null | string {
     const target = rule === 'MD057' ? LINK_TARGET.exec(message)?.groups?.target : undefined;
 
-    return target === undefined ? null : posix.join(posix.dirname(file), target);
+    return target === undefined ? null : pathFrom(file, target);
 }
 
 /** One warning of rumdl as a finding of the rule it proves. */

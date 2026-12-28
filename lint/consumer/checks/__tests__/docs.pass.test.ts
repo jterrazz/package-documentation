@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, onTestFinished, test } from 'vitest';
 
-import { textsOf } from '../docs.pass.js';
+import { readPage } from '../../../kit/project/page.js';
+import { targetsOf, textsOf } from '../docs.pass.js';
 
 function checkout(): string {
     const root = mkdtempSync(join(tmpdir(), 'docs-pass-'));
@@ -16,6 +17,25 @@ function checkout(): string {
 }
 
 describe('docsPass', () => {
+    test('only local file targets and cited paths go to the ignore check', () => {
+        // Given - a nested page links to two assets, itself and another site
+        const page = readPage(
+            'docs/guides/a.md',
+            [
+                '[root](/images/one.png) [relative](two.png?raw=1#about)',
+                '[here](#top) [elsewhere](https://example.test/)',
+                '`src/main.ts`',
+            ].join('\n'),
+        );
+
+        // Then - each path is rooted once
+        expect(targetsOf(page)).toStrictEqual([
+            'images/one.png',
+            'docs/guides/two.png',
+            'src/main.ts',
+        ]);
+    });
+
     test('keeps pages outside the manual and all production text for address checks', () => {
         // Given - a test, a source file and a Markdown target outside the pages being judged
         const root = checkout();

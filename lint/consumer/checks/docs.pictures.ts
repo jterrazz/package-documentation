@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 
 import type { Judged } from '../../kit/checker/judged.js';
-import { localTarget } from '../../kit/project/links.js';
+import { localTarget, pathFrom } from '../../kit/project/links.js';
 import type { Link } from '../../kit/project/links.js';
 import { isReaderPage, positionAt } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
@@ -85,7 +85,8 @@ function themeFinding(page: Page, link: Link, exists: Exists): Judged[] {
         return [];
     }
     const at = { ...positionAt(page.prose, link.offset), name: 'picture-follows-the-theme' };
-    if (!exists(posix.join(posix.dirname(page.path), twin))) {
+    const wanted = pathFrom(page.path, twin);
+    if (!exists(wanted)) {
         return [
             {
                 ...at,
@@ -96,8 +97,15 @@ function themeFinding(page: Page, link: Link, exists: Exists): Judged[] {
     }
     const block = spansOf(page.prose, PICTURE_BLOCK).find((span) => isWithin(link.offset, span));
 
-    return block !== undefined &&
-        page.prose.slice(block.start, block.end).includes(posix.basename(twin))
+    return link.form === 'html' &&
+        block !== undefined &&
+        page.links.some((other) => {
+            if (other.form !== 'html' || !other.image || !isWithin(other.offset, block)) {
+                return false;
+            }
+            const local = localTarget(other.target);
+            return local !== null && pathFrom(page.path, local.path) === wanted;
+        })
         ? []
         : [
               {

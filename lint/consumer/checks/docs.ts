@@ -1,7 +1,7 @@
 // invariant: nothing here reads the filesystem, so a clone nobody installed into is judged the same.
 import type { DocsTree } from '../../kit/project/docs-tree.js';
-import { localTarget } from '../../kit/project/links.js';
-import { readPage } from '../../kit/project/page.js';
+import { climbsOut, pathFrom } from '../../kit/project/links.js';
+import { linkedFrom } from '../../kit/project/page.js';
 import { checkNamed } from './docs.check.js';
 import { auditDecisions } from './docs.decisions.js';
 import { auditPages, pagesOf, SECTIONS } from './docs.pages.js';
@@ -22,12 +22,6 @@ const MAP = 'docs/README.md';
 const isSectionPage = (path: string): boolean =>
     SECTIONS.some((section) => path.startsWith(section));
 
-const linkedFrom = (path: string, text: string): string[] =>
-    readPage(path, text)
-        .links.map(({ target }) => localTarget(target))
-        .filter((local) => local !== null)
-        .map((local) => local.path.replace(/^\.\//u, ''));
-
 function auditMap(report: Report, { files, pages }: DocsTree): void {
     const map = pages[MAP];
     if (map === undefined) {
@@ -43,9 +37,11 @@ function auditMap(report: Report, { files, pages }: DocsTree): void {
         return;
     }
 
-    const rows = [...new Set(linkedFrom(MAP, map).filter(isSectionPage))].filter((row) =>
-        row.endsWith('.md'),
-    );
+    const linked = linkedFrom(MAP, map)
+        .map((target) => pathFrom(MAP, target))
+        .filter((target) => target.startsWith('docs/'))
+        .map((target) => target.slice('docs/'.length));
+    const rows = [...new Set(linked.filter(isSectionPage))].filter((row) => row.endsWith('.md'));
     const held = pagesOf(files)
         .filter(({ name }) => !name.includes('/'))
         .map(({ path }) => path.slice('docs/'.length));
@@ -119,21 +115,20 @@ function auditBrief(report: Report, { brief, secondBrief }: DocsTree): void {
     }
 }
 
-const climbsOut = (from: string, target: string): boolean => {
-    let depth = from.split('/').length - 1;
-
-    return target.split('/').some((segment) => {
-        depth += segment === '..' ? -1 : Number(segment !== '' && segment !== '.');
-
-        return depth < 0;
-    });
-};
-
-function auditReach(report: Report, pages: DocsTree['pages']): void {
+function auditReach(report: Report, { pages, files, rooted }: DocsTree): void {
+    // invariant: the manual inventory can prove only the paths it lists.
+    const known = new Set(rooted ?? [...files, ...Object.keys(pages)]);
     for (const [path, text] of Object.entries(pages).filter(([page]) => page !== 'README.md')) {
-        const reaching = linkedFrom(path, text).filter(
-            (target) => target.startsWith('/') || climbsOut(path, target),
-        );
+        const reaching = linkedFrom(path, text).filter((target) => {
+            if (climbsOut(path, target)) {
+                return true;
+            }
+            if (!target.startsWith('/')) {
+                return false;
+            }
+            const local = pathFrom(path, target);
+            return !(known.has(local) || known.has(`${local}/`));
+        });
         for (const target of new Set(reaching)) {
             report(
                 'no-cross-repository-link',
@@ -179,7 +174,7 @@ export function auditDocs(tree: DocsTree): readonly DocsViolation[] {
     auditFolder(report, tree.files);
     auditDecisions(report, tree);
     auditBrief(report, tree);
-    auditReach(report, tree.pages);
+    auditReach(report, tree);
     auditReadme(report, tree);
 
     return violations;

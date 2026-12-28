@@ -13,6 +13,16 @@ describe('html', () => {
         );
     });
 
+    test('bodyOf: keeps the placeholder in a code heading', () => {
+        // Given - the manual includes a literal element name
+        const page = bodyOf('## `docker/<service>/init.sql`');
+
+        // Then - a link made by the linter reaches this heading
+        expect(page).toContain(
+            '<h2 id="dockerserviceinitsql"><code>docker/&lt;service&gt;/init.sql</code></h2>',
+        );
+    });
+
     test('bodyOf: draws a callout, and keeps a quote a quote', () => {
         // Given - one of each
         const body = bodyOf('> [!NOTE]\n> Said **once**.\n\nText.\n\n> Quoted.\n');

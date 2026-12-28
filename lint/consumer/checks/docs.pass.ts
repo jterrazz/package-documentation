@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import type { Judged, PageRule } from '../../kit/checker/judged.js';
 import { readDocsTree } from '../../kit/project/docs-tree.js';
-import { localTarget } from '../../kit/project/links.js';
+import { localTarget, pathFrom } from '../../kit/project/links.js';
 import { manualAt } from '../../kit/project/manual.js';
 import { readPage } from '../../kit/project/page.js';
 import type { Page } from '../../kit/project/page.js';
@@ -49,15 +49,19 @@ const at = (path: string, { column, fix, found, line, name }: Judged): Finding =
         { fix, found },
     );
 
-function groundOf(root: string, pages: readonly Page[]): Ground {
-    const targets = pages.flatMap(({ cited, links, path }) => [
+export function targetsOf({ cited, links, path }: Page): string[] {
+    return [
         ...links.flatMap(({ target }) => {
             const local = localTarget(target)?.path ?? '';
 
-            return local === '' ? [] : [join(path, '..', local)];
+            return local === '' ? [] : [pathFrom(path, local)];
         }),
         ...[...cited.matchAll(/`(?<path>[\w./-]+)`/gu)].map(({ groups }) => groups?.path ?? ''),
-    ]);
+    ];
+}
+
+function groundOf(root: string, pages: readonly Page[]): Ground {
+    const targets = pages.flatMap(targetsOf);
     const ignored = ignoredPaths(root, [
         ...new Set(targets.filter((path) => path !== '' && !/^(?:\.\.|\/)/u.test(path))),
     ]);
@@ -69,7 +73,7 @@ function groundOf(root: string, pages: readonly Page[]): Ground {
     };
 }
 
-async function auditTree({ config, root }: Context): Promise<Finding[]> {
+async function auditTree({ config, root }: Context): Promise<readonly Finding[]> {
     const { resolved } = await config();
     const publishable = publishes(resolved.declaration, readManifest(root) ?? {});
 
@@ -79,7 +83,7 @@ async function auditTree({ config, root }: Context): Promise<Finding[]> {
             members: workspaceMembers(root),
             publishable,
         }),
-    ).map((violation) => ({ ...violation }));
+    );
 }
 
 function auditAssets(root: string, files: readonly string[], texts: readonly Text[]): Finding[] {

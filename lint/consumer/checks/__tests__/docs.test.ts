@@ -1,5 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
+import { readDocsTree } from '../../../kit/project/docs-tree.js';
 import { auditDocs } from '../docs.js';
 import { brokenIn, foundIn, manual } from './docs.manual.fixtures.js';
 
@@ -93,6 +97,87 @@ describe('docs', () => {
             'brief-routes-to-the-map: CLAUDE.md does not name docs/README.md',
             'no-agents-brief: AGENTS.md is a second brief beside CLAUDE.md',
         ]);
+    });
+
+    test('auditDocs: recognises known root paths in a map, a guide and the README', () => {
+        // Given - every part of the manual points to a file in this repository
+        const { pages } = manual();
+        const tree = manual({
+            add: ['docs/_assets/', 'docs/_assets/blue logo.svg'],
+            pages: {
+                'README.md': (pages['README.md'] ?? '').replace(
+                    'docs/README.md',
+                    '/docs/README.md',
+                ),
+                'docs/README.md': (pages['docs/README.md'] ?? '').replace(
+                    'guides/test.md',
+                    '/docs/guides/test.md#part',
+                ),
+                'docs/guides/develop.md':
+                    '<img src=/docs/_assets/blue%20logo.svg alt="A blue logo"> [Read](/README.md) [Map](/docs/)',
+            },
+        });
+
+        // Then - none reaches across repositories and both navigation checks still hold
+        expect(foundIn(tree)).toStrictEqual([]);
+    });
+
+    test('auditDocs: a root-relative path cannot climb out and back', () => {
+        // Given - a missing root destination and an attempt to return after leaving the repository
+        const tree = manual({
+            pages: { 'docs/guides/develop.md': '[A](/../docs/README.md) [B](/docs/missing.md)' },
+        });
+
+        // Then - the manual has no evidence that either destination is safe
+        expect(foundIn(tree)).toStrictEqual([
+            'no-cross-repository-link: docs/guides/develop.md links /../docs/README.md, outside this repository',
+            'no-cross-repository-link: docs/guides/develop.md links /docs/missing.md, outside this repository',
+        ]);
+    });
+
+    test('auditDocs: a listed alias cannot restore a destination rejected on disk', ({
+        onTestFinished,
+    }) => {
+        // Given - an alias inside the manual points outside the repository
+        const root = mkdtempSync(join(tmpdir(), 'manual-'));
+        onTestFinished(() => {
+            rmSync(root, { recursive: true, force: true });
+        });
+        mkdirSync(join(root, 'docs'));
+        symlinkSync(join(root, '..'), join(root, 'docs', 'alias'));
+        writeFileSync(join(root, 'docs', 'README.md'), '[outside](/docs/alias)');
+        const tree = readDocsTree(root, { content: false, publishable: false });
+        // Then - even an empty set of confirmed destinations is authoritative
+        expect(foundIn(tree)).toContain(
+            'no-cross-repository-link: docs/README.md links /docs/alias, outside this repository',
+        );
+    });
+
+    test('auditDocs: only evidence from this repository can admit a rooted address', () => {
+        // Given - the disk found a license and a source folder outside the manual
+        const tree = manual({
+            pages: {
+                'docs/guides/develop.md': '[terms](/LICENSE) [src](/src/) [unknown](/etc/x.md)',
+            },
+        });
+        const known = { ...tree, rooted: ['LICENSE', 'src'] };
+
+        // Then - only the missing address still needs repair
+        expect(foundIn(known)).toStrictEqual([
+            'no-cross-repository-link: docs/guides/develop.md links /etc/x.md, outside this repository',
+        ]);
+        expect(auditDocs(known)[0]?.message).toContain(
+            'fix: link the page by its full https address',
+        );
+    });
+
+    test('auditDocs: only manual Markdown pages belong to the map', () => {
+        // Given - neither the other folder nor an asset under guides is a page
+        const { 'docs/README.md': map = '' } = manual().pages;
+        const links = '[other](../site/guides/wrong.md) [asset](guides/topic.pdf)';
+
+        // Then - no missing page is inferred from either link
+        expect(foundIn(manual({ pages: { 'docs/README.md': map + links } }))).toStrictEqual([]);
     });
 
     test('auditDocs: names a link that climbs out of the repository, once per page', () => {

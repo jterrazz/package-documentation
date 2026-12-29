@@ -1,8 +1,7 @@
 import type { Finding } from '@jterrazz/typescript/rules';
 import { spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 import { pathFrom } from '../../kit/project/links.js';
 import { checkNamed } from './docs.check.js';
@@ -117,7 +116,7 @@ const settings = (): string[] => [
 ];
 
 const binary = (): string =>
-    join(dirname(createRequire(import.meta.url).resolve('rumdl/package.json')), 'bin/rumdl');
+    fileURLToPath(new URL('bin/rumdl', import.meta.resolve('rumdl/package.json')));
 
 function run(root: string, args: readonly string[]): { error?: Error; output: string } {
     const { error, stderr, stdout } = spawnSync(

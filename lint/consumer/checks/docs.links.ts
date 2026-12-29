@@ -35,8 +35,8 @@ const OUTSIDE = /^\.\.(?:\/|$)/u;
 
 const LINE_ANCHOR = /^L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/u;
 
-/** Whether `anchor` names a place of the page at `path`; a file that is no page only knows its lines. */
-export function holdsAnchor({ anchors }: Ground, path: string, anchor: string): boolean {
+// invariant: Only pages can have named anchors. Other files can only be linked by line.
+function holdsAnchor({ anchors }: Ground, path: string, anchor: string): boolean {
     if (anchor === '' || LINE_ANCHOR.test(anchor)) {
         return true;
     }

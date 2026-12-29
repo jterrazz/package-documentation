@@ -15,7 +15,7 @@ export const FAMILIES = Object.freeze({
     privacy: 'Privacy',
 });
 
-export type Family = keyof typeof FAMILIES;
+type Family = keyof typeof FAMILIES;
 
 /** One rule: what it asks, and the reason a reader gives for it. */
 export type Row = RuleDocs & { family: Family; why: string };

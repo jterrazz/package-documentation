@@ -2,7 +2,7 @@ import type { Judged } from '../../../kit/checker/judged.js';
 import { readPage } from '../../../kit/project/page.js';
 import type { Page } from '../../../kit/project/page.js';
 
-export const GUIDE = 'docs/guides/a.md';
+const GUIDE = 'docs/guides/a.md';
 
 /** How one rule says to repair a page. */
 export const fixesOf = (

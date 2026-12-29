@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-export type LinkForm = 'autolink' | 'html' | 'markdown' | 'reference';
+type LinkForm = 'autolink' | 'html' | 'markdown' | 'reference';
 
 export type Link = {
     form: LinkForm;

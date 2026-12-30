@@ -55,7 +55,7 @@
     "dependencies": {
         "github-markdown-css": "5.9.0",
         "marked": "^18.4.5",
-        "rumdl": "0.4.4",
+        "rumdl": "0.4.5",
         "yaml": "^2.9.1"
     },
     "devDependencies": {
